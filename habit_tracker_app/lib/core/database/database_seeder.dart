@@ -2,54 +2,93 @@ import '../domain/habit_definition.dart';
 import '../domain/habits_repository.dart';
 import '../logger.dart';
 
-class _SeedHabit {
-  const _SeedHabit(this.definition, this.lastRecordedAt);
+class _SeedLog {
+  const _SeedLog(this.weekday, this.value);
 
-  final NewHabitDefinition definition;
-  final DateTime lastRecordedAt;
+  /// [DateTime.weekday] in the current week (1 = Monday).
+  final int weekday;
+  final int value;
 }
 
-final _seedHabits = [
-  _SeedHabit(
-    NewHabitDefinition(
-      name: 'reading',
-      frequencyCount: 1,
-      frequencyPeriod: FrequencyPeriod.day,
-      startDate: DateTime(2025, 1, 1),
-    ),
-    DateTime(2026, 4, 1),
-  ),
-  _SeedHabit(
-    NewHabitDefinition(
-      name: 'stretching',
-      frequencyCount: 1,
-      frequencyPeriod: FrequencyPeriod.day,
-      startDate: DateTime(2025, 1, 1),
-    ),
-    DateTime(2026, 3, 29),
-  ),
-  _SeedHabit(
-    NewHabitDefinition(
-      name: 'exercising',
-      frequencyCount: 3,
-      frequencyPeriod: FrequencyPeriod.week,
-      startDate: DateTime(2024, 8, 1),
-    ),
-    DateTime(2026, 4, 11),
-  ),
-];
+class _SeedHabit {
+  const _SeedHabit(this.definition, this.logs);
 
-/// Fills an empty database with sample habits. Does nothing when any habit
-/// already exists, so user data is never overwritten on later startups.
-Future<void> seedDatabase(HabitsRepository repository) async {
+  final NewHabitDefinition definition;
+  final List<_SeedLog> logs;
+}
+
+List<_SeedHabit> _seedHabits(DateTime startDate) => [
+      // 3 logs this week, Wednesday skipped.
+      _SeedHabit(
+        NewHabitDefinition(
+          name: 'Practice guitar',
+          period: HabitPeriod.daily,
+          goalType: GoalType.time,
+          goalTarget: 30,
+          startDate: startDate,
+          notificationTimeMinutes: 18 * 60,
+        ),
+        const [_SeedLog(1, 30), _SeedLog(2, 30), _SeedLog(4, 30)],
+      ),
+      _SeedHabit(
+        NewHabitDefinition(
+          name: 'Train',
+          period: HabitPeriod.daily,
+          goalType: GoalType.numeric,
+          goalTarget: 1,
+          activeDays: const {2, 4},
+          notificationDays: const {2, 4},
+          startDate: startDate,
+          notificationTimeMinutes: 7 * 60,
+        ),
+        const [_SeedLog(2, 1)],
+      ),
+      _SeedHabit(
+        NewHabitDefinition(
+          name: 'Read',
+          period: HabitPeriod.weekly,
+          goalType: GoalType.numeric,
+          goalTarget: 100,
+          goalUnit: 'pages',
+          startDate: startDate,
+          notificationTimeMinutes: 20 * 60,
+        ),
+        const [_SeedLog(1, 30), _SeedLog(3, 50)],
+      ),
+      // Two "yes" (stuck to it), one "no", Thursday skipped.
+      _SeedHabit(
+        NewHabitDefinition(
+          name: 'Do not use social media',
+          period: HabitPeriod.daily,
+          goalType: GoalType.yesNo,
+          goalTarget: 1,
+          yesNoDo: false,
+          startDate: startDate,
+          notificationTimeMinutes: 21 * 60,
+        ),
+        const [_SeedLog(1, 1), _SeedLog(2, 1), _SeedLog(3, 0)],
+      ),
+    ];
+
+/// Fills an empty database with sample habits and logs in the current week.
+/// Does nothing when any habit already exists, so user data is never
+/// overwritten on later startups.
+Future<void> seedDatabase(HabitsRepository repository, {DateTime? now}) async {
   final existing = await repository.watchHabits().first;
   if (existing.isNotEmpty) {
     return;
   }
 
-  mainLogger.info('Seeding database with ${_seedHabits.length} sample habits');
-  for (final seed in _seedHabits) {
+  final today = now ?? DateTime.now();
+  final monday = DateTime(today.year, today.month, today.day - (today.weekday - 1));
+  final seeds = _seedHabits(DateTime(monday.year, monday.month, monday.day - 14));
+
+  mainLogger.info('Seeding database with ${seeds.length} sample habits');
+  for (final seed in seeds) {
     final habit = await repository.createHabit(seed.definition);
-    await repository.addLog(habit.id, at: seed.lastRecordedAt);
+    for (final log in seed.logs) {
+      final at = DateTime(monday.year, monday.month, monday.day + log.weekday - 1, 12);
+      await repository.addLog(habit.id, at: at, value: log.value);
+    }
   }
 }

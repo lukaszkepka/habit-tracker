@@ -35,8 +35,13 @@ class DriftHabitsRepository implements HabitsRepository {
           HabitDefinitionsCompanion.insert(
             name: habit.name,
             description: Value(habit.description),
-            frequencyCount: habit.frequencyCount,
-            frequencyPeriod: habit.frequencyPeriod,
+            period: habit.period,
+            goalType: habit.goalType,
+            goalTarget: habit.goalTarget,
+            goalUnit: Value(habit.goalUnit),
+            yesNoDo: Value(habit.yesNoDo),
+            activeDays: Value(_daysToMask(habit.activeDays)),
+            notificationDays: Value(_daysToMask(habit.notificationDays)),
             startDate: Value.absentIfNull(habit.startDate),
             endDate: Value(habit.endDate),
             notificationTimeMinutes: Value(habit.notificationTimeMinutes),
@@ -52,8 +57,13 @@ class DriftHabitsRepository implements HabitsRepository {
       HabitDefinitionsCompanion(
         name: Value(habit.name),
         description: Value(habit.description),
-        frequencyCount: Value(habit.frequencyCount),
-        frequencyPeriod: Value(habit.frequencyPeriod),
+        period: Value(habit.period),
+        goalType: Value(habit.goalType),
+        goalTarget: Value(habit.goalTarget),
+        goalUnit: Value(habit.goalUnit),
+        yesNoDo: Value(habit.yesNoDo),
+        activeDays: Value(_daysToMask(habit.activeDays)),
+        notificationDays: Value(_daysToMask(habit.notificationDays)),
         startDate: Value(habit.startDate),
         endDate: Value(habit.endDate),
         notificationTimeMinutes: Value(habit.notificationTimeMinutes),
@@ -86,12 +96,13 @@ class DriftHabitsRepository implements HabitsRepository {
   }
 
   @override
-  Future<HabitLog> addLog(int habitId, {DateTime? at, String? note}) {
+  Future<HabitLog> addLog(int habitId, {DateTime? at, int? value, String? note}) {
     return _db.transaction(() async {
       final row = await _db.into(_db.habitLogs).insertReturning(
             HabitLogsCompanion.insert(
               habitDefinitionId: habitId,
               loggedAt: Value.absentIfNull(at),
+              value: Value(value),
               note: Value(note),
             ),
           );
@@ -126,8 +137,13 @@ class DriftHabitsRepository implements HabitsRepository {
         id: r.id,
         name: r.name,
         description: r.description,
-        frequencyCount: r.frequencyCount,
-        frequencyPeriod: r.frequencyPeriod,
+        period: r.period,
+        goalType: r.goalType,
+        goalTarget: r.goalTarget,
+        goalUnit: r.goalUnit,
+        yesNoDo: r.yesNoDo,
+        activeDays: _maskToDays(r.activeDays),
+        notificationDays: _maskToDays(r.notificationDays),
         startDate: r.startDate,
         endDate: r.endDate,
         notificationTimeMinutes: r.notificationTimeMinutes,
@@ -139,6 +155,14 @@ class DriftHabitsRepository implements HabitsRepository {
         id: r.id,
         habitDefinitionId: r.habitDefinitionId,
         loggedAt: r.loggedAt,
+        value: r.value,
         note: r.note,
       );
+
+  /// Weekdays (1 = Monday ... 7 = Sunday) to a bitmask (bit 0 = Monday).
+  static int _daysToMask(Set<int> days) =>
+      days.fold(0, (mask, day) => mask | (1 << (day - 1)));
+
+  static Set<int> _maskToDays(int mask) =>
+      {for (final day in allWeekdays) if (mask & (1 << (day - 1)) != 0) day};
 }

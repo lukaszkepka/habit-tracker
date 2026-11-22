@@ -47,30 +47,86 @@ class $HabitDefinitionsTable extends HabitDefinitions
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _frequencyCountMeta = const VerificationMeta(
-    'frequencyCount',
-  );
   @override
-  late final GeneratedColumn<int> frequencyCount = GeneratedColumn<int>(
-    'frequency_count',
-    aliasedName,
-    false,
-    check: () => ComparableExpr(frequencyCount).isBiggerThanValue(0),
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<FrequencyPeriod, String>
-  frequencyPeriod =
+  late final GeneratedColumnWithTypeConverter<HabitPeriod, String> period =
       GeneratedColumn<String>(
-        'frequency_period',
+        'period',
         aliasedName,
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<FrequencyPeriod>(
-        $HabitDefinitionsTable.$converterfrequencyPeriod,
-      );
+      ).withConverter<HabitPeriod>($HabitDefinitionsTable.$converterperiod);
+  @override
+  late final GeneratedColumnWithTypeConverter<GoalType, String> goalType =
+      GeneratedColumn<String>(
+        'goal_type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<GoalType>($HabitDefinitionsTable.$convertergoalType);
+  static const VerificationMeta _goalTargetMeta = const VerificationMeta(
+    'goalTarget',
+  );
+  @override
+  late final GeneratedColumn<int> goalTarget = GeneratedColumn<int>(
+    'goal_target',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(goalTarget).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _goalUnitMeta = const VerificationMeta(
+    'goalUnit',
+  );
+  @override
+  late final GeneratedColumn<String> goalUnit = GeneratedColumn<String>(
+    'goal_unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _yesNoDoMeta = const VerificationMeta(
+    'yesNoDo',
+  );
+  @override
+  late final GeneratedColumn<bool> yesNoDo = GeneratedColumn<bool>(
+    'yes_no_do',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("yes_no_do" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _activeDaysMeta = const VerificationMeta(
+    'activeDays',
+  );
+  @override
+  late final GeneratedColumn<int> activeDays = GeneratedColumn<int>(
+    'active_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0x7f),
+  );
+  static const VerificationMeta _notificationDaysMeta = const VerificationMeta(
+    'notificationDays',
+  );
+  @override
+  late final GeneratedColumn<int> notificationDays = GeneratedColumn<int>(
+    'notification_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0x7f),
+  );
   static const VerificationMeta _startDateMeta = const VerificationMeta(
     'startDate',
   );
@@ -146,8 +202,13 @@ class $HabitDefinitionsTable extends HabitDefinitions
     id,
     name,
     description,
-    frequencyCount,
-    frequencyPeriod,
+    period,
+    goalType,
+    goalTarget,
+    goalUnit,
+    yesNoDo,
+    activeDays,
+    notificationDays,
     startDate,
     endDate,
     notificationTimeMinutes,
@@ -187,16 +248,40 @@ class $HabitDefinitionsTable extends HabitDefinitions
         ),
       );
     }
-    if (data.containsKey('frequency_count')) {
+    if (data.containsKey('goal_target')) {
       context.handle(
-        _frequencyCountMeta,
-        frequencyCount.isAcceptableOrUnknown(
-          data['frequency_count']!,
-          _frequencyCountMeta,
-        ),
+        _goalTargetMeta,
+        goalTarget.isAcceptableOrUnknown(data['goal_target']!, _goalTargetMeta),
       );
     } else if (isInserting) {
-      context.missing(_frequencyCountMeta);
+      context.missing(_goalTargetMeta);
+    }
+    if (data.containsKey('goal_unit')) {
+      context.handle(
+        _goalUnitMeta,
+        goalUnit.isAcceptableOrUnknown(data['goal_unit']!, _goalUnitMeta),
+      );
+    }
+    if (data.containsKey('yes_no_do')) {
+      context.handle(
+        _yesNoDoMeta,
+        yesNoDo.isAcceptableOrUnknown(data['yes_no_do']!, _yesNoDoMeta),
+      );
+    }
+    if (data.containsKey('active_days')) {
+      context.handle(
+        _activeDaysMeta,
+        activeDays.isAcceptableOrUnknown(data['active_days']!, _activeDaysMeta),
+      );
+    }
+    if (data.containsKey('notification_days')) {
+      context.handle(
+        _notificationDaysMeta,
+        notificationDays.isAcceptableOrUnknown(
+          data['notification_days']!,
+          _notificationDaysMeta,
+        ),
+      );
     }
     if (data.containsKey('start_date')) {
       context.handle(
@@ -261,16 +346,38 @@ class $HabitDefinitionsTable extends HabitDefinitions
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       )!,
-      frequencyCount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}frequency_count'],
-      )!,
-      frequencyPeriod: $HabitDefinitionsTable.$converterfrequencyPeriod.fromSql(
+      period: $HabitDefinitionsTable.$converterperiod.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
-          data['${effectivePrefix}frequency_period'],
+          data['${effectivePrefix}period'],
         )!,
       ),
+      goalType: $HabitDefinitionsTable.$convertergoalType.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}goal_type'],
+        )!,
+      ),
+      goalTarget: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}goal_target'],
+      )!,
+      goalUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_unit'],
+      ),
+      yesNoDo: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}yes_no_do'],
+      )!,
+      activeDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}active_days'],
+      )!,
+      notificationDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notification_days'],
+      )!,
       startDate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}start_date'],
@@ -303,10 +410,10 @@ class $HabitDefinitionsTable extends HabitDefinitions
     return $HabitDefinitionsTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<FrequencyPeriod, String, String>
-  $converterfrequencyPeriod = const EnumNameConverter<FrequencyPeriod>(
-    FrequencyPeriod.values,
-  );
+  static JsonTypeConverter2<HabitPeriod, String, String> $converterperiod =
+      const EnumNameConverter<HabitPeriod>(HabitPeriod.values);
+  static JsonTypeConverter2<GoalType, String, String> $convertergoalType =
+      const EnumNameConverter<GoalType>(GoalType.values);
 }
 
 class HabitDefinitionRow extends DataClass
@@ -314,10 +421,21 @@ class HabitDefinitionRow extends DataClass
   final int id;
   final String name;
   final String description;
+  final HabitPeriod period;
+  final GoalType goalType;
 
-  /// Habit should be logged [frequencyCount] times per [frequencyPeriod].
-  final int frequencyCount;
-  final FrequencyPeriod frequencyPeriod;
+  /// Count, minutes or 1 (yes/no) depending on [goalType].
+  final int goalTarget;
+  final String? goalUnit;
+
+  /// Yes/no goals: true = "do it", false = "don't do it".
+  final bool yesNoDo;
+
+  /// Weekday bitmask (bit 0 = Monday ... bit 6 = Sunday).
+  final int activeDays;
+
+  /// Weekday bitmask for reminders, same encoding as [activeDays].
+  final int notificationDays;
   final DateTime startDate;
   final DateTime? endDate;
 
@@ -334,8 +452,13 @@ class HabitDefinitionRow extends DataClass
     required this.id,
     required this.name,
     required this.description,
-    required this.frequencyCount,
-    required this.frequencyPeriod,
+    required this.period,
+    required this.goalType,
+    required this.goalTarget,
+    this.goalUnit,
+    required this.yesNoDo,
+    required this.activeDays,
+    required this.notificationDays,
     required this.startDate,
     this.endDate,
     this.notificationTimeMinutes,
@@ -349,12 +472,23 @@ class HabitDefinitionRow extends DataClass
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
     map['description'] = Variable<String>(description);
-    map['frequency_count'] = Variable<int>(frequencyCount);
     {
-      map['frequency_period'] = Variable<String>(
-        $HabitDefinitionsTable.$converterfrequencyPeriod.toSql(frequencyPeriod),
+      map['period'] = Variable<String>(
+        $HabitDefinitionsTable.$converterperiod.toSql(period),
       );
     }
+    {
+      map['goal_type'] = Variable<String>(
+        $HabitDefinitionsTable.$convertergoalType.toSql(goalType),
+      );
+    }
+    map['goal_target'] = Variable<int>(goalTarget);
+    if (!nullToAbsent || goalUnit != null) {
+      map['goal_unit'] = Variable<String>(goalUnit);
+    }
+    map['yes_no_do'] = Variable<bool>(yesNoDo);
+    map['active_days'] = Variable<int>(activeDays);
+    map['notification_days'] = Variable<int>(notificationDays);
     map['start_date'] = Variable<DateTime>(startDate);
     if (!nullToAbsent || endDate != null) {
       map['end_date'] = Variable<DateTime>(endDate);
@@ -375,8 +509,15 @@ class HabitDefinitionRow extends DataClass
       id: Value(id),
       name: Value(name),
       description: Value(description),
-      frequencyCount: Value(frequencyCount),
-      frequencyPeriod: Value(frequencyPeriod),
+      period: Value(period),
+      goalType: Value(goalType),
+      goalTarget: Value(goalTarget),
+      goalUnit: goalUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goalUnit),
+      yesNoDo: Value(yesNoDo),
+      activeDays: Value(activeDays),
+      notificationDays: Value(notificationDays),
       startDate: Value(startDate),
       endDate: endDate == null && nullToAbsent
           ? const Value.absent()
@@ -401,9 +542,17 @@ class HabitDefinitionRow extends DataClass
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       description: serializer.fromJson<String>(json['description']),
-      frequencyCount: serializer.fromJson<int>(json['frequencyCount']),
-      frequencyPeriod: $HabitDefinitionsTable.$converterfrequencyPeriod
-          .fromJson(serializer.fromJson<String>(json['frequencyPeriod'])),
+      period: $HabitDefinitionsTable.$converterperiod.fromJson(
+        serializer.fromJson<String>(json['period']),
+      ),
+      goalType: $HabitDefinitionsTable.$convertergoalType.fromJson(
+        serializer.fromJson<String>(json['goalType']),
+      ),
+      goalTarget: serializer.fromJson<int>(json['goalTarget']),
+      goalUnit: serializer.fromJson<String?>(json['goalUnit']),
+      yesNoDo: serializer.fromJson<bool>(json['yesNoDo']),
+      activeDays: serializer.fromJson<int>(json['activeDays']),
+      notificationDays: serializer.fromJson<int>(json['notificationDays']),
       startDate: serializer.fromJson<DateTime>(json['startDate']),
       endDate: serializer.fromJson<DateTime?>(json['endDate']),
       notificationTimeMinutes: serializer.fromJson<int?>(
@@ -421,12 +570,17 @@ class HabitDefinitionRow extends DataClass
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'description': serializer.toJson<String>(description),
-      'frequencyCount': serializer.toJson<int>(frequencyCount),
-      'frequencyPeriod': serializer.toJson<String>(
-        $HabitDefinitionsTable.$converterfrequencyPeriod.toJson(
-          frequencyPeriod,
-        ),
+      'period': serializer.toJson<String>(
+        $HabitDefinitionsTable.$converterperiod.toJson(period),
       ),
+      'goalType': serializer.toJson<String>(
+        $HabitDefinitionsTable.$convertergoalType.toJson(goalType),
+      ),
+      'goalTarget': serializer.toJson<int>(goalTarget),
+      'goalUnit': serializer.toJson<String?>(goalUnit),
+      'yesNoDo': serializer.toJson<bool>(yesNoDo),
+      'activeDays': serializer.toJson<int>(activeDays),
+      'notificationDays': serializer.toJson<int>(notificationDays),
       'startDate': serializer.toJson<DateTime>(startDate),
       'endDate': serializer.toJson<DateTime?>(endDate),
       'notificationTimeMinutes': serializer.toJson<int?>(
@@ -442,8 +596,13 @@ class HabitDefinitionRow extends DataClass
     int? id,
     String? name,
     String? description,
-    int? frequencyCount,
-    FrequencyPeriod? frequencyPeriod,
+    HabitPeriod? period,
+    GoalType? goalType,
+    int? goalTarget,
+    Value<String?> goalUnit = const Value.absent(),
+    bool? yesNoDo,
+    int? activeDays,
+    int? notificationDays,
     DateTime? startDate,
     Value<DateTime?> endDate = const Value.absent(),
     Value<int?> notificationTimeMinutes = const Value.absent(),
@@ -454,8 +613,13 @@ class HabitDefinitionRow extends DataClass
     id: id ?? this.id,
     name: name ?? this.name,
     description: description ?? this.description,
-    frequencyCount: frequencyCount ?? this.frequencyCount,
-    frequencyPeriod: frequencyPeriod ?? this.frequencyPeriod,
+    period: period ?? this.period,
+    goalType: goalType ?? this.goalType,
+    goalTarget: goalTarget ?? this.goalTarget,
+    goalUnit: goalUnit.present ? goalUnit.value : this.goalUnit,
+    yesNoDo: yesNoDo ?? this.yesNoDo,
+    activeDays: activeDays ?? this.activeDays,
+    notificationDays: notificationDays ?? this.notificationDays,
     startDate: startDate ?? this.startDate,
     endDate: endDate.present ? endDate.value : this.endDate,
     notificationTimeMinutes: notificationTimeMinutes.present
@@ -474,12 +638,19 @@ class HabitDefinitionRow extends DataClass
       description: data.description.present
           ? data.description.value
           : this.description,
-      frequencyCount: data.frequencyCount.present
-          ? data.frequencyCount.value
-          : this.frequencyCount,
-      frequencyPeriod: data.frequencyPeriod.present
-          ? data.frequencyPeriod.value
-          : this.frequencyPeriod,
+      period: data.period.present ? data.period.value : this.period,
+      goalType: data.goalType.present ? data.goalType.value : this.goalType,
+      goalTarget: data.goalTarget.present
+          ? data.goalTarget.value
+          : this.goalTarget,
+      goalUnit: data.goalUnit.present ? data.goalUnit.value : this.goalUnit,
+      yesNoDo: data.yesNoDo.present ? data.yesNoDo.value : this.yesNoDo,
+      activeDays: data.activeDays.present
+          ? data.activeDays.value
+          : this.activeDays,
+      notificationDays: data.notificationDays.present
+          ? data.notificationDays.value
+          : this.notificationDays,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
       endDate: data.endDate.present ? data.endDate.value : this.endDate,
       notificationTimeMinutes: data.notificationTimeMinutes.present
@@ -499,8 +670,13 @@ class HabitDefinitionRow extends DataClass
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('description: $description, ')
-          ..write('frequencyCount: $frequencyCount, ')
-          ..write('frequencyPeriod: $frequencyPeriod, ')
+          ..write('period: $period, ')
+          ..write('goalType: $goalType, ')
+          ..write('goalTarget: $goalTarget, ')
+          ..write('goalUnit: $goalUnit, ')
+          ..write('yesNoDo: $yesNoDo, ')
+          ..write('activeDays: $activeDays, ')
+          ..write('notificationDays: $notificationDays, ')
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('notificationTimeMinutes: $notificationTimeMinutes, ')
@@ -516,8 +692,13 @@ class HabitDefinitionRow extends DataClass
     id,
     name,
     description,
-    frequencyCount,
-    frequencyPeriod,
+    period,
+    goalType,
+    goalTarget,
+    goalUnit,
+    yesNoDo,
+    activeDays,
+    notificationDays,
     startDate,
     endDate,
     notificationTimeMinutes,
@@ -532,8 +713,13 @@ class HabitDefinitionRow extends DataClass
           other.id == this.id &&
           other.name == this.name &&
           other.description == this.description &&
-          other.frequencyCount == this.frequencyCount &&
-          other.frequencyPeriod == this.frequencyPeriod &&
+          other.period == this.period &&
+          other.goalType == this.goalType &&
+          other.goalTarget == this.goalTarget &&
+          other.goalUnit == this.goalUnit &&
+          other.yesNoDo == this.yesNoDo &&
+          other.activeDays == this.activeDays &&
+          other.notificationDays == this.notificationDays &&
           other.startDate == this.startDate &&
           other.endDate == this.endDate &&
           other.notificationTimeMinutes == this.notificationTimeMinutes &&
@@ -546,8 +732,13 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
   final Value<int> id;
   final Value<String> name;
   final Value<String> description;
-  final Value<int> frequencyCount;
-  final Value<FrequencyPeriod> frequencyPeriod;
+  final Value<HabitPeriod> period;
+  final Value<GoalType> goalType;
+  final Value<int> goalTarget;
+  final Value<String?> goalUnit;
+  final Value<bool> yesNoDo;
+  final Value<int> activeDays;
+  final Value<int> notificationDays;
   final Value<DateTime> startDate;
   final Value<DateTime?> endDate;
   final Value<int?> notificationTimeMinutes;
@@ -558,8 +749,13 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.description = const Value.absent(),
-    this.frequencyCount = const Value.absent(),
-    this.frequencyPeriod = const Value.absent(),
+    this.period = const Value.absent(),
+    this.goalType = const Value.absent(),
+    this.goalTarget = const Value.absent(),
+    this.goalUnit = const Value.absent(),
+    this.yesNoDo = const Value.absent(),
+    this.activeDays = const Value.absent(),
+    this.notificationDays = const Value.absent(),
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
     this.notificationTimeMinutes = const Value.absent(),
@@ -571,8 +767,13 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     this.id = const Value.absent(),
     required String name,
     this.description = const Value.absent(),
-    required int frequencyCount,
-    required FrequencyPeriod frequencyPeriod,
+    required HabitPeriod period,
+    required GoalType goalType,
+    required int goalTarget,
+    this.goalUnit = const Value.absent(),
+    this.yesNoDo = const Value.absent(),
+    this.activeDays = const Value.absent(),
+    this.notificationDays = const Value.absent(),
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
     this.notificationTimeMinutes = const Value.absent(),
@@ -580,14 +781,20 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     this.lastRecordedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : name = Value(name),
-       frequencyCount = Value(frequencyCount),
-       frequencyPeriod = Value(frequencyPeriod);
+       period = Value(period),
+       goalType = Value(goalType),
+       goalTarget = Value(goalTarget);
   static Insertable<HabitDefinitionRow> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<String>? description,
-    Expression<int>? frequencyCount,
-    Expression<String>? frequencyPeriod,
+    Expression<String>? period,
+    Expression<String>? goalType,
+    Expression<int>? goalTarget,
+    Expression<String>? goalUnit,
+    Expression<bool>? yesNoDo,
+    Expression<int>? activeDays,
+    Expression<int>? notificationDays,
     Expression<DateTime>? startDate,
     Expression<DateTime>? endDate,
     Expression<int>? notificationTimeMinutes,
@@ -599,8 +806,13 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (description != null) 'description': description,
-      if (frequencyCount != null) 'frequency_count': frequencyCount,
-      if (frequencyPeriod != null) 'frequency_period': frequencyPeriod,
+      if (period != null) 'period': period,
+      if (goalType != null) 'goal_type': goalType,
+      if (goalTarget != null) 'goal_target': goalTarget,
+      if (goalUnit != null) 'goal_unit': goalUnit,
+      if (yesNoDo != null) 'yes_no_do': yesNoDo,
+      if (activeDays != null) 'active_days': activeDays,
+      if (notificationDays != null) 'notification_days': notificationDays,
       if (startDate != null) 'start_date': startDate,
       if (endDate != null) 'end_date': endDate,
       if (notificationTimeMinutes != null)
@@ -615,8 +827,13 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     Value<int>? id,
     Value<String>? name,
     Value<String>? description,
-    Value<int>? frequencyCount,
-    Value<FrequencyPeriod>? frequencyPeriod,
+    Value<HabitPeriod>? period,
+    Value<GoalType>? goalType,
+    Value<int>? goalTarget,
+    Value<String?>? goalUnit,
+    Value<bool>? yesNoDo,
+    Value<int>? activeDays,
+    Value<int>? notificationDays,
     Value<DateTime>? startDate,
     Value<DateTime?>? endDate,
     Value<int?>? notificationTimeMinutes,
@@ -628,8 +845,13 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
       id: id ?? this.id,
       name: name ?? this.name,
       description: description ?? this.description,
-      frequencyCount: frequencyCount ?? this.frequencyCount,
-      frequencyPeriod: frequencyPeriod ?? this.frequencyPeriod,
+      period: period ?? this.period,
+      goalType: goalType ?? this.goalType,
+      goalTarget: goalTarget ?? this.goalTarget,
+      goalUnit: goalUnit ?? this.goalUnit,
+      yesNoDo: yesNoDo ?? this.yesNoDo,
+      activeDays: activeDays ?? this.activeDays,
+      notificationDays: notificationDays ?? this.notificationDays,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       notificationTimeMinutes:
@@ -652,15 +874,30 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     if (description.present) {
       map['description'] = Variable<String>(description.value);
     }
-    if (frequencyCount.present) {
-      map['frequency_count'] = Variable<int>(frequencyCount.value);
-    }
-    if (frequencyPeriod.present) {
-      map['frequency_period'] = Variable<String>(
-        $HabitDefinitionsTable.$converterfrequencyPeriod.toSql(
-          frequencyPeriod.value,
-        ),
+    if (period.present) {
+      map['period'] = Variable<String>(
+        $HabitDefinitionsTable.$converterperiod.toSql(period.value),
       );
+    }
+    if (goalType.present) {
+      map['goal_type'] = Variable<String>(
+        $HabitDefinitionsTable.$convertergoalType.toSql(goalType.value),
+      );
+    }
+    if (goalTarget.present) {
+      map['goal_target'] = Variable<int>(goalTarget.value);
+    }
+    if (goalUnit.present) {
+      map['goal_unit'] = Variable<String>(goalUnit.value);
+    }
+    if (yesNoDo.present) {
+      map['yes_no_do'] = Variable<bool>(yesNoDo.value);
+    }
+    if (activeDays.present) {
+      map['active_days'] = Variable<int>(activeDays.value);
+    }
+    if (notificationDays.present) {
+      map['notification_days'] = Variable<int>(notificationDays.value);
     }
     if (startDate.present) {
       map['start_date'] = Variable<DateTime>(startDate.value);
@@ -691,8 +928,13 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('description: $description, ')
-          ..write('frequencyCount: $frequencyCount, ')
-          ..write('frequencyPeriod: $frequencyPeriod, ')
+          ..write('period: $period, ')
+          ..write('goalType: $goalType, ')
+          ..write('goalTarget: $goalTarget, ')
+          ..write('goalUnit: $goalUnit, ')
+          ..write('yesNoDo: $yesNoDo, ')
+          ..write('activeDays: $activeDays, ')
+          ..write('notificationDays: $notificationDays, ')
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('notificationTimeMinutes: $notificationTimeMinutes, ')
@@ -749,6 +991,15 @@ class $HabitLogsTable extends HabitLogs
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<int> value = GeneratedColumn<int>(
+    'value',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -759,7 +1010,13 @@ class $HabitLogsTable extends HabitLogs
     requiredDuringInsert: false,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, habitDefinitionId, loggedAt, note];
+  List<GeneratedColumn> get $columns => [
+    id,
+    habitDefinitionId,
+    loggedAt,
+    value,
+    note,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -792,6 +1049,12 @@ class $HabitLogsTable extends HabitLogs
         loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
       );
     }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    }
     if (data.containsKey('note')) {
       context.handle(
         _noteMeta,
@@ -819,6 +1082,10 @@ class $HabitLogsTable extends HabitLogs
         DriftSqlType.dateTime,
         data['${effectivePrefix}logged_at'],
       )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}value'],
+      ),
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -836,11 +1103,15 @@ class HabitLogRow extends DataClass implements Insertable<HabitLogRow> {
   final int id;
   final int habitDefinitionId;
   final DateTime loggedAt;
+
+  /// Count, minutes, or 1/0 for yes/no goals.
+  final int? value;
   final String? note;
   const HabitLogRow({
     required this.id,
     required this.habitDefinitionId,
     required this.loggedAt,
+    this.value,
     this.note,
   });
   @override
@@ -849,6 +1120,9 @@ class HabitLogRow extends DataClass implements Insertable<HabitLogRow> {
     map['id'] = Variable<int>(id);
     map['habit_definition_id'] = Variable<int>(habitDefinitionId);
     map['logged_at'] = Variable<DateTime>(loggedAt);
+    if (!nullToAbsent || value != null) {
+      map['value'] = Variable<int>(value);
+    }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -860,6 +1134,9 @@ class HabitLogRow extends DataClass implements Insertable<HabitLogRow> {
       id: Value(id),
       habitDefinitionId: Value(habitDefinitionId),
       loggedAt: Value(loggedAt),
+      value: value == null && nullToAbsent
+          ? const Value.absent()
+          : Value(value),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
@@ -873,6 +1150,7 @@ class HabitLogRow extends DataClass implements Insertable<HabitLogRow> {
       id: serializer.fromJson<int>(json['id']),
       habitDefinitionId: serializer.fromJson<int>(json['habitDefinitionId']),
       loggedAt: serializer.fromJson<DateTime>(json['loggedAt']),
+      value: serializer.fromJson<int?>(json['value']),
       note: serializer.fromJson<String?>(json['note']),
     );
   }
@@ -883,6 +1161,7 @@ class HabitLogRow extends DataClass implements Insertable<HabitLogRow> {
       'id': serializer.toJson<int>(id),
       'habitDefinitionId': serializer.toJson<int>(habitDefinitionId),
       'loggedAt': serializer.toJson<DateTime>(loggedAt),
+      'value': serializer.toJson<int?>(value),
       'note': serializer.toJson<String?>(note),
     };
   }
@@ -891,11 +1170,13 @@ class HabitLogRow extends DataClass implements Insertable<HabitLogRow> {
     int? id,
     int? habitDefinitionId,
     DateTime? loggedAt,
+    Value<int?> value = const Value.absent(),
     Value<String?> note = const Value.absent(),
   }) => HabitLogRow(
     id: id ?? this.id,
     habitDefinitionId: habitDefinitionId ?? this.habitDefinitionId,
     loggedAt: loggedAt ?? this.loggedAt,
+    value: value.present ? value.value : this.value,
     note: note.present ? note.value : this.note,
   );
   HabitLogRow copyWithCompanion(HabitLogsCompanion data) {
@@ -905,6 +1186,7 @@ class HabitLogRow extends DataClass implements Insertable<HabitLogRow> {
           ? data.habitDefinitionId.value
           : this.habitDefinitionId,
       loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
+      value: data.value.present ? data.value.value : this.value,
       note: data.note.present ? data.note.value : this.note,
     );
   }
@@ -915,13 +1197,14 @@ class HabitLogRow extends DataClass implements Insertable<HabitLogRow> {
           ..write('id: $id, ')
           ..write('habitDefinitionId: $habitDefinitionId, ')
           ..write('loggedAt: $loggedAt, ')
+          ..write('value: $value, ')
           ..write('note: $note')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, habitDefinitionId, loggedAt, note);
+  int get hashCode => Object.hash(id, habitDefinitionId, loggedAt, value, note);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -929,6 +1212,7 @@ class HabitLogRow extends DataClass implements Insertable<HabitLogRow> {
           other.id == this.id &&
           other.habitDefinitionId == this.habitDefinitionId &&
           other.loggedAt == this.loggedAt &&
+          other.value == this.value &&
           other.note == this.note);
 }
 
@@ -936,29 +1220,34 @@ class HabitLogsCompanion extends UpdateCompanion<HabitLogRow> {
   final Value<int> id;
   final Value<int> habitDefinitionId;
   final Value<DateTime> loggedAt;
+  final Value<int?> value;
   final Value<String?> note;
   const HabitLogsCompanion({
     this.id = const Value.absent(),
     this.habitDefinitionId = const Value.absent(),
     this.loggedAt = const Value.absent(),
+    this.value = const Value.absent(),
     this.note = const Value.absent(),
   });
   HabitLogsCompanion.insert({
     this.id = const Value.absent(),
     required int habitDefinitionId,
     this.loggedAt = const Value.absent(),
+    this.value = const Value.absent(),
     this.note = const Value.absent(),
   }) : habitDefinitionId = Value(habitDefinitionId);
   static Insertable<HabitLogRow> custom({
     Expression<int>? id,
     Expression<int>? habitDefinitionId,
     Expression<DateTime>? loggedAt,
+    Expression<int>? value,
     Expression<String>? note,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (habitDefinitionId != null) 'habit_definition_id': habitDefinitionId,
       if (loggedAt != null) 'logged_at': loggedAt,
+      if (value != null) 'value': value,
       if (note != null) 'note': note,
     });
   }
@@ -967,12 +1256,14 @@ class HabitLogsCompanion extends UpdateCompanion<HabitLogRow> {
     Value<int>? id,
     Value<int>? habitDefinitionId,
     Value<DateTime>? loggedAt,
+    Value<int?>? value,
     Value<String?>? note,
   }) {
     return HabitLogsCompanion(
       id: id ?? this.id,
       habitDefinitionId: habitDefinitionId ?? this.habitDefinitionId,
       loggedAt: loggedAt ?? this.loggedAt,
+      value: value ?? this.value,
       note: note ?? this.note,
     );
   }
@@ -989,6 +1280,9 @@ class HabitLogsCompanion extends UpdateCompanion<HabitLogRow> {
     if (loggedAt.present) {
       map['logged_at'] = Variable<DateTime>(loggedAt.value);
     }
+    if (value.present) {
+      map['value'] = Variable<int>(value.value);
+    }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
@@ -1001,6 +1295,7 @@ class HabitLogsCompanion extends UpdateCompanion<HabitLogRow> {
           ..write('id: $id, ')
           ..write('habitDefinitionId: $habitDefinitionId, ')
           ..write('loggedAt: $loggedAt, ')
+          ..write('value: $value, ')
           ..write('note: $note')
           ..write(')'))
         .toString();
@@ -1039,8 +1334,13 @@ typedef $$HabitDefinitionsTableCreateCompanionBuilder =
       Value<int> id,
       required String name,
       Value<String> description,
-      required int frequencyCount,
-      required FrequencyPeriod frequencyPeriod,
+      required HabitPeriod period,
+      required GoalType goalType,
+      required int goalTarget,
+      Value<String?> goalUnit,
+      Value<bool> yesNoDo,
+      Value<int> activeDays,
+      Value<int> notificationDays,
       Value<DateTime> startDate,
       Value<DateTime?> endDate,
       Value<int?> notificationTimeMinutes,
@@ -1053,8 +1353,13 @@ typedef $$HabitDefinitionsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> name,
       Value<String> description,
-      Value<int> frequencyCount,
-      Value<FrequencyPeriod> frequencyPeriod,
+      Value<HabitPeriod> period,
+      Value<GoalType> goalType,
+      Value<int> goalTarget,
+      Value<String?> goalUnit,
+      Value<bool> yesNoDo,
+      Value<int> activeDays,
+      Value<int> notificationDays,
       Value<DateTime> startDate,
       Value<DateTime?> endDate,
       Value<int?> notificationTimeMinutes,
@@ -1122,15 +1427,41 @@ class $$HabitDefinitionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get frequencyCount => $composableBuilder(
-    column: $table.frequencyCount,
+  ColumnWithTypeConverterFilters<HabitPeriod, HabitPeriod, String> get period =>
+      $composableBuilder(
+        column: $table.period,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<GoalType, GoalType, String> get goalType =>
+      $composableBuilder(
+        column: $table.goalType,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get goalTarget => $composableBuilder(
+    column: $table.goalTarget,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<FrequencyPeriod, FrequencyPeriod, String>
-  get frequencyPeriod => $composableBuilder(
-    column: $table.frequencyPeriod,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
+  ColumnFilters<String> get goalUnit => $composableBuilder(
+    column: $table.goalUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get yesNoDo => $composableBuilder(
+    column: $table.yesNoDo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get activeDays => $composableBuilder(
+    column: $table.activeDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notificationDays => $composableBuilder(
+    column: $table.notificationDays,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<DateTime> get startDate => $composableBuilder(
@@ -1213,13 +1544,38 @@ class $$HabitDefinitionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get frequencyCount => $composableBuilder(
-    column: $table.frequencyCount,
+  ColumnOrderings<String> get period => $composableBuilder(
+    column: $table.period,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get frequencyPeriod => $composableBuilder(
-    column: $table.frequencyPeriod,
+  ColumnOrderings<String> get goalType => $composableBuilder(
+    column: $table.goalType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get goalTarget => $composableBuilder(
+    column: $table.goalTarget,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get goalUnit => $composableBuilder(
+    column: $table.goalUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get yesNoDo => $composableBuilder(
+    column: $table.yesNoDo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get activeDays => $composableBuilder(
+    column: $table.activeDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notificationDays => $composableBuilder(
+    column: $table.notificationDays,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1274,14 +1630,30 @@ class $$HabitDefinitionsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get frequencyCount => $composableBuilder(
-    column: $table.frequencyCount,
+  GeneratedColumnWithTypeConverter<HabitPeriod, String> get period =>
+      $composableBuilder(column: $table.period, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<GoalType, String> get goalType =>
+      $composableBuilder(column: $table.goalType, builder: (column) => column);
+
+  GeneratedColumn<int> get goalTarget => $composableBuilder(
+    column: $table.goalTarget,
     builder: (column) => column,
   );
 
-  GeneratedColumnWithTypeConverter<FrequencyPeriod, String>
-  get frequencyPeriod => $composableBuilder(
-    column: $table.frequencyPeriod,
+  GeneratedColumn<String> get goalUnit =>
+      $composableBuilder(column: $table.goalUnit, builder: (column) => column);
+
+  GeneratedColumn<bool> get yesNoDo =>
+      $composableBuilder(column: $table.yesNoDo, builder: (column) => column);
+
+  GeneratedColumn<int> get activeDays => $composableBuilder(
+    column: $table.activeDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get notificationDays => $composableBuilder(
+    column: $table.notificationDays,
     builder: (column) => column,
   );
 
@@ -1366,8 +1738,13 @@ class $$HabitDefinitionsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> description = const Value.absent(),
-                Value<int> frequencyCount = const Value.absent(),
-                Value<FrequencyPeriod> frequencyPeriod = const Value.absent(),
+                Value<HabitPeriod> period = const Value.absent(),
+                Value<GoalType> goalType = const Value.absent(),
+                Value<int> goalTarget = const Value.absent(),
+                Value<String?> goalUnit = const Value.absent(),
+                Value<bool> yesNoDo = const Value.absent(),
+                Value<int> activeDays = const Value.absent(),
+                Value<int> notificationDays = const Value.absent(),
                 Value<DateTime> startDate = const Value.absent(),
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<int?> notificationTimeMinutes = const Value.absent(),
@@ -1378,8 +1755,13 @@ class $$HabitDefinitionsTableTableManager
                 id: id,
                 name: name,
                 description: description,
-                frequencyCount: frequencyCount,
-                frequencyPeriod: frequencyPeriod,
+                period: period,
+                goalType: goalType,
+                goalTarget: goalTarget,
+                goalUnit: goalUnit,
+                yesNoDo: yesNoDo,
+                activeDays: activeDays,
+                notificationDays: notificationDays,
                 startDate: startDate,
                 endDate: endDate,
                 notificationTimeMinutes: notificationTimeMinutes,
@@ -1392,8 +1774,13 @@ class $$HabitDefinitionsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String name,
                 Value<String> description = const Value.absent(),
-                required int frequencyCount,
-                required FrequencyPeriod frequencyPeriod,
+                required HabitPeriod period,
+                required GoalType goalType,
+                required int goalTarget,
+                Value<String?> goalUnit = const Value.absent(),
+                Value<bool> yesNoDo = const Value.absent(),
+                Value<int> activeDays = const Value.absent(),
+                Value<int> notificationDays = const Value.absent(),
                 Value<DateTime> startDate = const Value.absent(),
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<int?> notificationTimeMinutes = const Value.absent(),
@@ -1404,8 +1791,13 @@ class $$HabitDefinitionsTableTableManager
                 id: id,
                 name: name,
                 description: description,
-                frequencyCount: frequencyCount,
-                frequencyPeriod: frequencyPeriod,
+                period: period,
+                goalType: goalType,
+                goalTarget: goalTarget,
+                goalUnit: goalUnit,
+                yesNoDo: yesNoDo,
+                activeDays: activeDays,
+                notificationDays: notificationDays,
                 startDate: startDate,
                 endDate: endDate,
                 notificationTimeMinutes: notificationTimeMinutes,
@@ -1476,6 +1868,7 @@ typedef $$HabitLogsTableCreateCompanionBuilder =
       Value<int> id,
       required int habitDefinitionId,
       Value<DateTime> loggedAt,
+      Value<int?> value,
       Value<String?> note,
     });
 typedef $$HabitLogsTableUpdateCompanionBuilder =
@@ -1483,6 +1876,7 @@ typedef $$HabitLogsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<int> habitDefinitionId,
       Value<DateTime> loggedAt,
+      Value<int?> value,
       Value<String?> note,
     });
 
@@ -1529,6 +1923,11 @@ class $$HabitLogsTableFilterComposer
 
   ColumnFilters<DateTime> get loggedAt => $composableBuilder(
     column: $table.loggedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get value => $composableBuilder(
+    column: $table.value,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1580,6 +1979,11 @@ class $$HabitLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get note => $composableBuilder(
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
@@ -1623,6 +2027,9 @@ class $$HabitLogsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get loggedAt =>
       $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
@@ -1682,11 +2089,13 @@ class $$HabitLogsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> habitDefinitionId = const Value.absent(),
                 Value<DateTime> loggedAt = const Value.absent(),
+                Value<int?> value = const Value.absent(),
                 Value<String?> note = const Value.absent(),
               }) => HabitLogsCompanion(
                 id: id,
                 habitDefinitionId: habitDefinitionId,
                 loggedAt: loggedAt,
+                value: value,
                 note: note,
               ),
           createCompanionCallback:
@@ -1694,11 +2103,13 @@ class $$HabitLogsTableTableManager
                 Value<int> id = const Value.absent(),
                 required int habitDefinitionId,
                 Value<DateTime> loggedAt = const Value.absent(),
+                Value<int?> value = const Value.absent(),
                 Value<String?> note = const Value.absent(),
               }) => HabitLogsCompanion.insert(
                 id: id,
                 habitDefinitionId: habitDefinitionId,
                 loggedAt: loggedAt,
+                value: value,
                 note: note,
               ),
           withReferenceMapper: (p0) => p0

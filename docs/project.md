@@ -14,7 +14,7 @@ User can create a new habit that will be tracked by the application. He specifie
 - When to get notification to record activity
 
 Frequency - Specifies how often the activities should be logged in order to perceive the habit as "successfull" in a given period. Examples of allowed frequencies:
-- N times per day/week/month
+- N times per day/week
 
 ## Habits overview
 

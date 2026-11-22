@@ -16,6 +16,6 @@ abstract interface class HabitsRepository {
   Future<void> reorderHabits(List<int> orderedIds);
 
   Stream<List<HabitLog>> watchLogs(int habitId);
-  Future<HabitLog> addLog(int habitId, {DateTime? at, String? note});
+  Future<HabitLog> addLog(int habitId, {DateTime? at, int? value, String? note});
   Future<void> deleteLog(int logId);
 }

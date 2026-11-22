@@ -19,25 +19,27 @@ void main() {
   tearDown(() => db.close());
 
   test('seeding fills an empty database once', () async {
-    await seedDatabase(repository);
-    await seedDatabase(repository);
+    final now = DateTime(2026, 11, 19); // Thursday
+    await seedDatabase(repository, now: now);
+    await seedDatabase(repository, now: now);
 
     final habits = await repository.watchHabits().first;
-    expect(habits.map((h) => h.name), ['reading', 'stretching', 'exercising']);
-    expect(habits.first.lastRecordedAt, DateTime(2026, 4, 1));
+    expect(habits.map((h) => h.name),
+        ['Practice guitar', 'Train', 'Read', 'Do not use social media']);
+    expect(habits.first.lastRecordedAt, DateTime(2026, 11, 19, 12));
   });
 
   testWidgets('shows habits from the drift repository', (tester) async {
-    await tester.runAsync(() => seedDatabase(repository));
+    await tester.runAsync(() => seedDatabase(repository, now: DateTime(2026, 11, 19)));
 
     await tester.pumpWidget(MyApp(repository: repository));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
 
-    expect(find.text('reading'), findsOneWidget);
-    expect(find.text('stretching'), findsOneWidget);
-    expect(find.text('exercising'), findsOneWidget);
-    expect(find.text('Last record: 2026-04-01'), findsOneWidget);
+    expect(find.text('Practice guitar'), findsOneWidget);
+    expect(find.text('Train'), findsOneWidget);
+    expect(find.text('Read'), findsOneWidget);
+    expect(find.text('Do not use social media'), findsOneWidget);
 
     // Dispose the stream subscription before the database closes.
     await tester.pumpWidget(const SizedBox.shrink());

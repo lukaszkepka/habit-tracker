@@ -17,7 +17,7 @@ User can switch the selected week by swiping left or right.
 
 It is a list with the habits active in the selected week. Each item on the list contains:
 - Habit name
-- Goal (30 minutes a day, 3 times a week, 2 times a week (Tue, Thu))
+- Goal (30 minutes a day, 3 times a week, once daily on Tue, Thu)
 - Icon
     - For the past weeks: Success if the goal was reached in given week, Failure if it was not
     - For the current week: Progress icon
