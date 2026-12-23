@@ -11,9 +11,9 @@ Rules for all options:
 
 ## Language
 
-Picker with the languages of the app. One of them is always selected:
-- English
-- Polski
+Dropdown picker with the languages of the app, each displayed as a flag and a name. One of them is always selected:
+- English (flag of the United Kingdom)
+- Polski (flag of Poland)
 
 The names are always displayed in their own language, so the user can find them also when the app is in a language he doesn't know.
 

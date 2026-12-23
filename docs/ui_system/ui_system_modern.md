@@ -340,6 +340,8 @@ Progress of several habits side by side (hero card on This week).
   focused state adds 1.5px `primary` border. Label always visible.
 - Vertical gap between fields: `l`.
 - Choices with ≤ 3 options → `SegmentedButton` styled as pills (period, goal type).
+  Exception: the language → filled dropdown field, each option with a 24×16 flag (`LanguageFlag`)
+  before its name.
 - Weekday selection → wrapping row of 7 pill `FilterChip`s (three letter labels: Mon, Tue, Wed), selected = `primary` fill.
 - Habit color and icon → two equal fields side by side (`surfaceContainerHigh`, radius `radiusS`):
   current swatch / icon tile, label, name of the value and `expand_more` (rotated when open).
