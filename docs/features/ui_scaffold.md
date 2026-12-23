@@ -23,24 +23,24 @@ It contains the icons that navigate to different screens
 
 ### This week 
 
-Icon: #pick up something
-Navigates to: this_week screen
+Icon: calendar_view_week
+Navigates to: this_week screen (the default screen on app start)
 
 ### Habits 
 
-Icon: #pick up something
-Descriptions: Opens the list of active habits
-Navigates to: active_habits screen
+Icon: checklist
+Descriptions: Opens the list of all habits, also the ended and not yet started ones
+Navigates to: active_habits screen (see features/habits_list.md)
 
 ### Record 
 
-Icon: #pick up something
-Descriptions: Opens a screen to log a new activity for a habit
-Navigates to: create habit log screen (not implemented yet)
+Icon: add_task
+Descriptions: Opens a pop up to log a new activity for a habit
+Navigates to: nothing, the record pop up opens over the current screen (see features/recording_activity.md)
 
 ### History
 
-Icon: #pick up something
+Icon: history
 Descriptions: Opens a history of activity logs
 Navigates to: display habit logs screen (not implemented yet)
 

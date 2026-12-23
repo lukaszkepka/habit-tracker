@@ -17,3 +17,13 @@ class HabitLog {
   final int? value;
   final String? note;
 }
+
+/// Result of recording an activity, with everything needed to undo it.
+class RecordedLog {
+  const RecordedLog({required this.log, this.replaced = const []});
+
+  final HabitLog log;
+
+  /// Logs of the same day removed in favor of [log].
+  final List<HabitLog> replaced;
+}

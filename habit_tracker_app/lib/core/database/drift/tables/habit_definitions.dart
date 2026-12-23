@@ -13,7 +13,8 @@ class HabitDefinitions extends Table {
 
   /// Count, minutes or 1 (yes/no) depending on [goalType].
   // ignore: recursive_getters
-  IntColumn get goalTarget => integer().check(goalTarget.isBiggerThanValue(0))();
+  IntColumn get goalTarget =>
+      integer().check(goalTarget.isBiggerThanValue(0))();
   TextColumn get goalUnit => text().nullable()();
 
   /// Yes/no goals: true = "do it", false = "don't do it".
@@ -23,7 +24,8 @@ class HabitDefinitions extends Table {
   IntColumn get activeDays => integer().withDefault(const Constant(0x7f))();
 
   /// Weekday bitmask for reminders, same encoding as [activeDays].
-  IntColumn get notificationDays => integer().withDefault(const Constant(0x7f))();
+  IntColumn get notificationDays =>
+      integer().withDefault(const Constant(0x7f))();
 
   DateTimeColumn get startDate => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get endDate => dateTime().nullable()();

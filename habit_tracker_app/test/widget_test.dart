@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +13,13 @@ void main() {
   late DriftHabitsRepository repository;
 
   setUp(() {
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        // Otherwise drift leaves a timer pending when the widgets go away.
+        closeStreamsSynchronously: true,
+      ),
+    );
     repository = DriftHabitsRepository(db);
   });
 
@@ -30,6 +37,11 @@ void main() {
   });
 
   testWidgets('shows habits from the drift repository', (tester) async {
+    // This week builds its list lazily; a tall screen fits every habit.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 2000);
+    addTearDown(tester.view.reset);
+
     await tester.runAsync(() => seedDatabase(repository, now: DateTime(2026, 11, 19)));
 
     await tester.pumpWidget(MyApp(repository: repository));

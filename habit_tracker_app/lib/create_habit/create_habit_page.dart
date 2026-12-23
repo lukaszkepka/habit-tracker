@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/domain/habit_definition.dart';
+import '../core/domain/habit_progress.dart';
+import '../ui/components/section_header.dart';
+import '../ui/theme/app_icons.dart';
+import '../ui/theme/app_tokens.dart';
 
 String _formatCalendarDate(DateTime d) {
   final y = d.year.toString().padLeft(4, '0');
@@ -15,7 +19,15 @@ String _formatNotificationTime(TimeOfDay t) {
   return '$h:$m';
 }
 
-const _weekdayLabels = {1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 7: 'Sun'};
+const _weekdayNames = {
+  1: 'Monday',
+  2: 'Tuesday',
+  3: 'Wednesday',
+  4: 'Thursday',
+  5: 'Friday',
+  6: 'Saturday',
+  7: 'Sunday',
+};
 
 String? _validatePositiveInt(String? value) {
   final n = int.tryParse(value?.trim() ?? '');
@@ -28,8 +40,13 @@ String? _validatePositiveInt(String? value) {
 /// Create-habit form aligned with [docs/features/create_habit.md]: period,
 /// goal, days, notifications, start/end date. Pops with a
 /// [NewHabitDefinition] when creation is confirmed.
+///
+/// With [habit] set, edits that habit instead: the form starts with its data
+/// and pops with the changed data.
 class CreateHabitPage extends StatefulWidget {
-  const CreateHabitPage({super.key});
+  const CreateHabitPage({super.key, this.habit});
+
+  final HabitDefinition? habit;
 
   @override
   State<CreateHabitPage> createState() => _CreateHabitPageState();
@@ -56,11 +73,46 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
   late DateTime _startDate;
   DateTime? _endDate;
 
+  /// Logged values only make sense for the goal type they were logged with.
+  bool get _goalTypeLocked => widget.habit?.lastRecordedAt != null;
+
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _startDate = DateTime(now.year, now.month, now.day);
+    final habit = widget.habit;
+    _startDate = dateOnly(habit?.startDate ?? DateTime.now());
+    if (habit != null) _fillFrom(habit);
+  }
+
+  void _fillFrom(HabitDefinition habit) {
+    _nameController.text = habit.name;
+    _descriptionController.text = habit.description;
+    _period = habit.period;
+    _goalType = habit.goalType;
+    _yesNoDo = habit.yesNoDo;
+    _activeDays = {...habit.activeDays};
+    _notificationDays = {...habit.notificationDays};
+    _endDate = habit.endDate;
+
+    switch (habit.goalType) {
+      case GoalType.yesNo:
+        break;
+      case GoalType.numeric:
+        _targetController.text = '${habit.goalTarget}';
+        _unitController.text = habit.goalUnit ?? '';
+      case GoalType.time:
+        _hoursController.text = '${habit.goalTarget ~/ 60}';
+        _minutesController.text = '${habit.goalTarget % 60}';
+    }
+
+    final notification = habit.notificationTimeMinutes;
+    _notificationsEnabled = notification != null;
+    if (notification != null) {
+      _notificationTime = TimeOfDay(
+        hour: notification ~/ 60,
+        minute: notification % 60,
+      );
+    }
   }
 
   @override
@@ -162,6 +214,11 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
       return;
     }
 
+    if (widget.habit != null) {
+      Navigator.of(context).pop<NewHabitDefinition>(_buildResult());
+      return;
+    }
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
@@ -171,7 +228,7 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
             'Save “${_nameController.text.trim()}” and add it to your active habits?',
           ),
           actions: [
-            TextButton(
+            FilledButton.tonal(
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Cancel'),
             ),
@@ -190,36 +247,23 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
   }
 
   Widget _sectionTitle(String title, [String? hint]) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: theme.textTheme.titleSmall),
-          if (hint != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              hint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ],
-      ),
+    return SectionHeader(
+      title,
+      hint: hint,
+      padding: const EdgeInsets.only(top: AppSpacing.xxl, bottom: AppSpacing.m),
     );
   }
 
-  /// Weekday chips; at least one day must stay selected.
+  /// Row of single-letter weekday chips; at least one day must stay selected.
   Widget _daysPicker(Set<int> selected, ValueChanged<Set<int>> onChanged) {
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: AppSpacing.s,
+      runSpacing: AppSpacing.s,
       children: [
         for (final day in allWeekdays)
           FilterChip(
-            label: Text(_weekdayLabels[day]!),
+            label: Text(_weekdayNames[day]![0]),
+            tooltip: _weekdayNames[day],
             selected: selected.contains(day),
             showCheckmark: false,
             onSelected: (on) {
@@ -252,22 +296,18 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
             Expanded(
               child: TextFormField(
                 controller: _targetController,
-                decoration: const InputDecoration(
-                  labelText: 'Target',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Target'),
                 keyboardType: TextInputType.number,
                 validator: _validatePositiveInt,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: TextFormField(
                 controller: _unitController,
                 decoration: const InputDecoration(
                   labelText: 'Unit (optional)',
                   hintText: 'e.g. pages',
-                  border: OutlineInputBorder(),
                 ),
               ),
             ),
@@ -277,7 +317,11 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
         String? validateTime(String? _) {
           final hours = int.tryParse(_hoursController.text.trim());
           final minutes = int.tryParse(_minutesController.text.trim());
-          if (hours == null || minutes == null || hours < 0 || minutes < 0 || minutes > 59) {
+          if (hours == null ||
+              minutes == null ||
+              hours < 0 ||
+              minutes < 0 ||
+              minutes > 59) {
             return 'Invalid time';
           }
           if (hours * 60 + minutes < 1) {
@@ -292,22 +336,16 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
             Expanded(
               child: TextFormField(
                 controller: _hoursController,
-                decoration: const InputDecoration(
-                  labelText: 'Hours',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Hours'),
                 keyboardType: TextInputType.number,
                 validator: validateTime,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: TextFormField(
                 controller: _minutesController,
-                decoration: const InputDecoration(
-                  labelText: 'Minutes',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Minutes'),
                 keyboardType: TextInputType.number,
               ),
             ),
@@ -321,124 +359,185 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
     final isDaily = _period == HabitPeriod.daily;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New habit')),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
-            TextFormField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                border: OutlineInputBorder(),
-              ),
-              textCapitalization: TextCapitalization.sentences,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Enter a name';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _descriptionController,
-              decoration: const InputDecoration(
-                labelText: 'Description',
-                alignLabelWithHint: true,
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-
-            _sectionTitle('Period', 'Logged activities are evaluated against the goal in this period.'),
-            SegmentedButton<HabitPeriod>(
-              segments: const [
-                ButtonSegment(value: HabitPeriod.daily, label: Text('Daily')),
-                ButtonSegment(value: HabitPeriod.weekly, label: Text('Weekly')),
-              ],
-              selected: {_period},
-              onSelectionChanged: (s) => _setPeriod(s.first),
-            ),
-            if (isDaily) ...[
-              _sectionTitle('Days', 'Logs on other days do not count to the goal.'),
-              _daysPicker(_activeDays, (d) => setState(() => _activeDays = d)),
-            ],
-
-            _sectionTitle('Goal'),
-            SegmentedButton<GoalType>(
-              segments: [
-                ButtonSegment(
-                  value: GoalType.yesNo,
-                  label: const Text('Yes/No'),
-                  enabled: isDaily,
-                ),
-                const ButtonSegment(value: GoalType.numeric, label: Text('Numeric')),
-                const ButtonSegment(value: GoalType.time, label: Text('Time')),
-              ],
-              selected: {_goalType},
-              onSelectionChanged: (s) => setState(() => _goalType = s.first),
-            ),
-            const SizedBox(height: 12),
-            _goalInputs(),
-
-            _sectionTitle('Notifications'),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Remind me to log the activity'),
-              value: _notificationsEnabled,
-              onChanged: (on) => setState(() => _notificationsEnabled = on),
-            ),
-            if (_notificationsEnabled) ...[
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Time'),
-                subtitle: Text(_formatNotificationTime(_notificationTime)),
-                trailing: const Icon(Icons.schedule),
-                onTap: _pickNotificationTime,
-              ),
-              if (isDaily)
-                Text(
-                  'Sent on the selected habit days.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                )
-              else
-                _daysPicker(
-                  _notificationDays,
-                  (d) => setState(() => _notificationDays = d),
-                ),
-            ],
-
-            _sectionTitle('Dates'),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Start date'),
-              subtitle: Text(_formatCalendarDate(_startDate)),
-              trailing: const Icon(Icons.calendar_today),
-              onTap: _pickStartDate,
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('End date'),
-              subtitle: Text(_endDate == null ? 'None' : _formatCalendarDate(_endDate!)),
-              trailing: _endDate == null
-                  ? const Icon(Icons.calendar_today)
-                  : IconButton(
-                      tooltip: 'Clear end date',
-                      icon: const Icon(Icons.clear),
-                      onPressed: () => setState(() => _endDate = null),
-                    ),
-              onTap: _pickEndDate,
-            ),
-          ],
+      appBar: AppBar(
+        title: Text(widget.habit == null ? 'New habit' : 'Edit habit'),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppLayout.maxContentWidth,
+          ),
+          child: _form(isDaily),
         ),
       ),
       // Pinned to the bottom of the screen, outside the scrolling form.
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: FilledButton(onPressed: _submit, child: const Text('Save')),
+        minimum: const EdgeInsets.fromLTRB(
+          AppSpacing.l,
+          AppSpacing.s,
+          AppSpacing.l,
+          AppSpacing.l,
+        ),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppLayout.maxContentWidth,
+            ),
+            child: FilledButton(onPressed: _submit, child: const Text('Save')),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _form(bool isDaily) {
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.l,
+          AppSpacing.l,
+          AppSpacing.l,
+          AppSpacing.xxl,
+        ),
+        children: [
+          TextFormField(
+            controller: _nameController,
+            decoration: const InputDecoration(labelText: 'Name'),
+            textCapitalization: TextCapitalization.sentences,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Enter a name';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: AppSpacing.l),
+          TextFormField(
+            controller: _descriptionController,
+            decoration: const InputDecoration(
+              labelText: 'Description',
+              alignLabelWithHint: true,
+            ),
+            maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+          ),
+
+          _sectionTitle(
+            'Period',
+            'Logged activities are evaluated against the goal in this period.',
+          ),
+          SegmentedButton<HabitPeriod>(
+            segments: [
+              const ButtonSegment(
+                value: HabitPeriod.daily,
+                label: Text('Daily'),
+              ),
+              ButtonSegment(
+                value: HabitPeriod.weekly,
+                label: const Text('Weekly'),
+                // Weekly would force another goal type.
+                enabled: !(_goalTypeLocked && _goalType == GoalType.yesNo),
+              ),
+            ],
+            selected: {_period},
+            onSelectionChanged: (s) => _setPeriod(s.first),
+          ),
+          if (isDaily) ...[
+            _sectionTitle(
+              'Days',
+              'Logs on other days do not count to the goal.',
+            ),
+            _daysPicker(_activeDays, (d) => setState(() => _activeDays = d)),
+          ],
+
+          _sectionTitle(
+            'Goal',
+            _goalTypeLocked
+                ? 'The goal type cannot be changed, because the habit already '
+                      'has logged activities.'
+                : null,
+          ),
+          SegmentedButton<GoalType>(
+            segments: [
+              ButtonSegment(
+                value: GoalType.yesNo,
+                label: const Text('Yes/No'),
+                enabled: _goalTypeLocked
+                    ? _goalType == GoalType.yesNo
+                    : isDaily,
+              ),
+              ButtonSegment(
+                value: GoalType.numeric,
+                label: const Text('Numeric'),
+                enabled: !_goalTypeLocked || _goalType == GoalType.numeric,
+              ),
+              ButtonSegment(
+                value: GoalType.time,
+                label: const Text('Time'),
+                enabled: !_goalTypeLocked || _goalType == GoalType.time,
+              ),
+            ],
+            selected: {_goalType},
+            onSelectionChanged: (s) => setState(() => _goalType = s.first),
+          ),
+          const SizedBox(height: AppSpacing.l),
+          _goalInputs(),
+
+          _sectionTitle('Notifications'),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Remind me to log the activity'),
+            value: _notificationsEnabled,
+            onChanged: (on) => setState(() => _notificationsEnabled = on),
+          ),
+          if (_notificationsEnabled) ...[
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Time'),
+              subtitle: Text(_formatNotificationTime(_notificationTime)),
+              trailing: const Icon(AppIcons.time),
+              onTap: _pickNotificationTime,
+            ),
+            if (isDaily)
+              Text(
+                'Sent on the selected habit days.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              )
+            else
+              _daysPicker(
+                _notificationDays,
+                (d) => setState(() => _notificationDays = d),
+              ),
+          ],
+
+          _sectionTitle('Dates'),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Start date'),
+            subtitle: Text(_formatCalendarDate(_startDate)),
+            trailing: const Icon(AppIcons.date),
+            onTap: _pickStartDate,
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('End date'),
+            subtitle: Text(
+              _endDate == null ? 'None' : _formatCalendarDate(_endDate!),
+            ),
+            trailing: _endDate == null
+                ? const Icon(AppIcons.date)
+                : IconButton(
+                    tooltip: 'Clear end date',
+                    icon: const Icon(AppIcons.clear),
+                    onPressed: () => setState(() => _endDate = null),
+                  ),
+            onTap: _pickEndDate,
+          ),
+        ],
       ),
     );
   }

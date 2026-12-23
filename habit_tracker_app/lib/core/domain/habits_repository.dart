@@ -16,6 +16,26 @@ abstract interface class HabitsRepository {
   Future<void> reorderHabits(List<int> orderedIds);
 
   Stream<List<HabitLog>> watchLogs(int habitId);
-  Future<HabitLog> addLog(int habitId, {DateTime? at, int? value, String? note});
+
+  /// Logs of all habits with [from] <= loggedAt < [to], oldest first.
+  Stream<List<HabitLog>> watchLogsBetween(DateTime from, DateTime to);
+  Future<HabitLog> addLog(
+    int habitId, {
+    DateTime? at,
+    int? value,
+    String? note,
+  });
+
+  /// Like [addLog], but first removes the habit's other logs from the
+  /// calendar day of [at]. Used for yes/no goals (one answer per day).
+  Future<RecordedLog> replaceDayLogs(
+    int habitId, {
+    required DateTime at,
+    int? value,
+    String? note,
+  });
+
+  /// Removes the recorded log and restores the logs it replaced.
+  Future<void> undoRecordedLog(RecordedLog recorded);
   Future<void> deleteLog(int logId);
 }

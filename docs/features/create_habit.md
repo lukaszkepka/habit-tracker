@@ -48,3 +48,10 @@ User specifies when to get notification with reminder to log the activity. In mo
 - Description
 - Start date 
 - End date
+
+# Editing a habit
+
+Uses the same form as creating, with the title "Edit habit" and the current data filled in. "Save" saves the changes without an additional confirmation. Going back discards them.
+
+- If the habit has any logged activities, the goal type can't be changed, because the logged values would lose their meaning (e.g. 30 minutes would become 30 times). For the same reason a Yes/No habit with logged activities can't be changed to weekly, as Yes/No applies only to the daily period.
+- The other changes also apply to the past, so previous weeks are evaluated against the new goal, period and days.

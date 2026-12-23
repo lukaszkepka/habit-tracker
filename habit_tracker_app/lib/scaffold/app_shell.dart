@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../active_habits/active_habits.dart';
 import '../core/domain/habits_repository.dart';
+import '../record_activity/record_activity_dialog.dart';
+import '../this_week/this_week_page.dart';
+import '../ui/theme/app_icons.dart';
+import '../ui/theme/app_tokens.dart';
 import 'placeholder_screen.dart';
 
 /// One destination reachable from the bottom menu.
@@ -11,7 +15,7 @@ class _Destination {
     required this.label,
     required this.icon,
     required this.selectedIcon,
-    required this.builder,
+    this.builder,
   });
 
   /// Shown in the top menu while this destination is active.
@@ -21,10 +25,12 @@ class _Destination {
   final String label;
   final IconData icon;
   final IconData selectedIcon;
-  final WidgetBuilder builder;
+
+  /// Null for destinations that open over the current screen (Record).
+  final WidgetBuilder? builder;
 }
 
-/// Durable UI scaffold (see docs/todos/ui_scaffold.md): a top menu with the
+/// Durable UI scaffold (see docs/features/ui_scaffold.md): a top menu with the
 /// current screen name and a settings button, and a bottom menu switching
 /// between the main screens.
 class AppShell extends StatefulWidget {
@@ -41,41 +47,52 @@ class _AppShellState extends State<AppShell> {
 
   late final List<_Destination> _destinations = [
     _Destination(
+      title: 'This week',
+      label: 'This week',
+      icon: AppIcons.thisWeek,
+      selectedIcon: AppIcons.thisWeekSelected,
+      builder: (context) => ThisWeekPage(repository: widget.repository),
+    ),
+    _Destination(
       title: 'Habits',
       label: 'Habits',
-      icon: Icons.checklist_outlined,
-      selectedIcon: Icons.checklist,
+      icon: AppIcons.habits,
+      selectedIcon: AppIcons.habitsSelected,
       builder: (context) => ActiveHabitsList(repository: widget.repository),
     ),
     _Destination(
       title: 'Record',
       label: 'Record',
-      icon: Icons.add_task_outlined,
-      selectedIcon: Icons.add_task,
-      builder: (context) => const PlaceholderScreen(
-        icon: Icons.add_task,
-        message: 'Logging a new activity is coming soon.',
-      ),
+      icon: AppIcons.record,
+      selectedIcon: AppIcons.recordSelected,
     ),
     _Destination(
       title: 'History',
       label: 'History',
-      icon: Icons.history_outlined,
-      selectedIcon: Icons.history,
+      icon: AppIcons.history,
+      selectedIcon: AppIcons.historySelected,
       builder: (context) => const PlaceholderScreen(
-        icon: Icons.history,
+        icon: AppIcons.historySelected,
         message: 'Activity history is coming soon.',
       ),
     ),
   ];
 
+  void _onDestinationSelected(int index) {
+    if (_destinations[index].builder == null) {
+      recordActivity(context, widget.repository);
+      return;
+    }
+    setState(() => _selectedIndex = index);
+  }
+
   void _openSettings() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => Scaffold(
-          appBar: AppBar(title: const Text('Settings'), centerTitle: false),
+          appBar: AppBar(title: const Text('Settings')),
           body: const PlaceholderScreen(
-            icon: Icons.settings,
+            icon: AppIcons.settings,
             message: 'Settings are coming soon.',
           ),
         ),
@@ -90,10 +107,9 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       appBar: AppBar(
         title: Text(current.title),
-        centerTitle: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings_outlined),
+            icon: const Icon(AppIcons.settings),
             tooltip: 'Settings',
             onPressed: _openSettings,
           ),
@@ -101,14 +117,26 @@ class _AppShellState extends State<AppShell> {
       ),
       // IndexedStack keeps each screen's state (scroll position, streams)
       // alive while switching tabs.
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [for (final d in _destinations) Builder(builder: d.builder)],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppLayout.maxContentWidth,
+          ),
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: [
+              for (final d in _destinations)
+                if (d.builder case final builder?)
+                  Builder(builder: builder)
+                else
+                  const SizedBox.shrink(),
+            ],
+          ),
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
+        onDestinationSelected: _onDestinationSelected,
         destinations: [
           for (final d in _destinations)
             NavigationDestination(
