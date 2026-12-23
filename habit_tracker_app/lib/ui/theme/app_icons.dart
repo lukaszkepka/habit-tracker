@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/domain/habit_definition.dart';
+import '../../core/domain/habit_appearance.dart';
 
 /// Icons per concept (docs/ui_system/ui_system_modern.md). Outlined by
 /// default, rounded filled for the selected/active state.
@@ -29,9 +29,36 @@ abstract final class AppIcons {
   static const time = Icons.schedule_outlined;
   static const clear = Icons.clear_rounded;
 
-  static IconData goalType(GoalType type) => switch (type) {
-    GoalType.yesNo => Icons.task_alt_rounded,
-    GoalType.numeric => Icons.tag_rounded,
-    GoalType.time => Icons.timer_outlined,
+  static IconData habit(HabitIcon icon) => switch (icon) {
+    HabitIcon.check => Icons.task_alt_rounded,
+    HabitIcon.number => Icons.tag_rounded,
+    HabitIcon.timer => Icons.timer_outlined,
+    HabitIcon.book => Icons.menu_book_outlined,
+    HabitIcon.write => Icons.edit_note_rounded,
+    HabitIcon.study => Icons.school_outlined,
+    HabitIcon.language => Icons.translate_rounded,
+    HabitIcon.code => Icons.code_rounded,
+    HabitIcon.music => Icons.music_note_outlined,
+    HabitIcon.art => Icons.palette_outlined,
+    HabitIcon.dumbbell => Icons.fitness_center_rounded,
+    HabitIcon.run => Icons.directions_run_rounded,
+    HabitIcon.walk => Icons.directions_walk_rounded,
+    HabitIcon.bike => Icons.directions_bike_rounded,
+    HabitIcon.swim => Icons.pool_rounded,
+    HabitIcon.meditation => Icons.self_improvement_rounded,
+    HabitIcon.sleep => Icons.bedtime_outlined,
+    HabitIcon.water => Icons.water_drop_outlined,
+    HabitIcon.food => Icons.restaurant_rounded,
+    HabitIcon.coffee => Icons.coffee_outlined,
+    HabitIcon.medication => Icons.medication_outlined,
+    HabitIcon.heart => Icons.favorite_border_rounded,
+    HabitIcon.noSmoking => Icons.smoke_free_rounded,
+    HabitIcon.noPhone => Icons.phonelink_erase_rounded,
+    HabitIcon.cleaning => Icons.cleaning_services_outlined,
+    HabitIcon.plant => Icons.local_florist_outlined,
+    HabitIcon.pet => Icons.pets_rounded,
+    HabitIcon.people => Icons.people_outline_rounded,
+    HabitIcon.work => Icons.work_outline_rounded,
+    HabitIcon.money => Icons.savings_outlined,
   };
 }

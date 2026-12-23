@@ -5,7 +5,7 @@ import '../core/domain/habit_log.dart';
 import '../core/domain/habit_progress.dart';
 import '../core/domain/habits_repository.dart';
 import '../ui/components/animated_count.dart';
-import '../ui/components/progress_ring.dart';
+import '../ui/components/habit_bars.dart';
 import '../ui/components/skeleton_list.dart';
 import '../ui/components/stat_card.dart';
 import '../ui/components/empty_state.dart';
@@ -200,8 +200,6 @@ class _WeekPageState extends State<_WeekPage> {
                       weeks.length *
                       100)
                   .round();
-        final primary = theme.colorScheme.primary;
-        const ringAlphas = [1.0, 0.7, 0.45];
 
         final weekRange = Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
@@ -255,14 +253,14 @@ class _WeekPageState extends State<_WeekPage> {
               semanticsLabel:
                   '$reached of ${weeks.length} habits reached their goal, '
                   '$percent% overall progress this week',
-              visual: ProgressRing(
-                size: 160,
-                strokeWidth: 14,
-                rings: [
-                  for (final (i, w) in weeks.take(3).indexed)
-                    RingValue(
-                      w.progress.fraction,
-                      primary.withValues(alpha: ringAlphas[i]),
+              side: HabitBars(
+                bars: [
+                  for (final w in weeks)
+                    HabitBarValue(
+                      // Without scheduled days there is nothing to fill.
+                      value: w.progress.target == 0 ? 0 : w.progress.fraction,
+                      icon: w.habit.icon,
+                      tint: w.habit.tint,
                     ),
                 ],
               ),

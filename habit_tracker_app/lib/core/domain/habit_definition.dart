@@ -1,3 +1,5 @@
+import 'habit_appearance.dart';
+
 /// Period in which logged activities are evaluated against the goal.
 enum HabitPeriod { daily, weekly }
 
@@ -25,6 +27,8 @@ class HabitDefinition {
     required this.period,
     required this.goalType,
     required this.goalTarget,
+    required this.tint,
+    required this.icon,
     required this.startDate,
     this.goalUnit,
     this.yesNoDo = true,
@@ -41,6 +45,8 @@ class HabitDefinition {
   final String description;
   final HabitPeriod period;
   final GoalType goalType;
+  final HabitTint tint;
+  final HabitIcon icon;
 
   /// Count for [GoalType.numeric], minutes for [GoalType.time], 1 for
   /// [GoalType.yesNo]. Logged values within a period are summed against it.
@@ -76,6 +82,8 @@ class NewHabitDefinition {
     required this.period,
     required this.goalType,
     required this.goalTarget,
+    required this.tint,
+    required this.icon,
     this.description = '',
     this.goalUnit,
     this.yesNoDo = true,
@@ -90,6 +98,8 @@ class NewHabitDefinition {
   final String description;
   final HabitPeriod period;
   final GoalType goalType;
+  final HabitTint tint;
+  final HabitIcon icon;
   final int goalTarget;
   final String? goalUnit;
   final bool yesNoDo;

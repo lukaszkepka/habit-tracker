@@ -9,7 +9,7 @@ Displays all habits created by the user and allows to create a new one. It's ope
 Contains every habit, regardless of its start and end date, so also the ones that already ended or have not started yet. New habits are added at the end of the list. 
 
 Each item on the list contains:
-- Icon of the goal type (Yes/No, Numeric, Time), on a color assigned automatically to the habit
+- Icon of the habit, on the color of the habit (see create_habit.md)
 - Habit name, cut to one line if it's too long
 - Goal (30 minutes a day, 3 times a week, Once daily on Tue, Thu)
 - Last record - text showing how long ago was the last logged activity e.g. "Last record two days ago"

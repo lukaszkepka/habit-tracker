@@ -103,6 +103,26 @@ class $HabitDefinitionsTable extends HabitDefinitions
     ),
     defaultValue: const Constant(true),
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<HabitTint, String> tint =
+      GeneratedColumn<String>(
+        'tint',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('teal'),
+      ).withConverter<HabitTint>($HabitDefinitionsTable.$convertertint);
+  @override
+  late final GeneratedColumnWithTypeConverter<HabitIcon, String> icon =
+      GeneratedColumn<String>(
+        'icon',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('check'),
+      ).withConverter<HabitIcon>($HabitDefinitionsTable.$convertericon);
   static const VerificationMeta _activeDaysMeta = const VerificationMeta(
     'activeDays',
   );
@@ -207,6 +227,8 @@ class $HabitDefinitionsTable extends HabitDefinitions
     goalTarget,
     goalUnit,
     yesNoDo,
+    tint,
+    icon,
     activeDays,
     notificationDays,
     startDate,
@@ -370,6 +392,18 @@ class $HabitDefinitionsTable extends HabitDefinitions
         DriftSqlType.bool,
         data['${effectivePrefix}yes_no_do'],
       )!,
+      tint: $HabitDefinitionsTable.$convertertint.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tint'],
+        )!,
+      ),
+      icon: $HabitDefinitionsTable.$convertericon.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}icon'],
+        )!,
+      ),
       activeDays: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}active_days'],
@@ -414,6 +448,10 @@ class $HabitDefinitionsTable extends HabitDefinitions
       const EnumNameConverter<HabitPeriod>(HabitPeriod.values);
   static JsonTypeConverter2<GoalType, String, String> $convertergoalType =
       const EnumNameConverter<GoalType>(GoalType.values);
+  static JsonTypeConverter2<HabitTint, String, String> $convertertint =
+      const EnumNameConverter<HabitTint>(HabitTint.values);
+  static JsonTypeConverter2<HabitIcon, String, String> $convertericon =
+      const EnumNameConverter<HabitIcon>(HabitIcon.values);
 }
 
 class HabitDefinitionRow extends DataClass
@@ -430,6 +468,8 @@ class HabitDefinitionRow extends DataClass
 
   /// Yes/no goals: true = "do it", false = "don't do it".
   final bool yesNoDo;
+  final HabitTint tint;
+  final HabitIcon icon;
 
   /// Weekday bitmask (bit 0 = Monday ... bit 6 = Sunday).
   final int activeDays;
@@ -457,6 +497,8 @@ class HabitDefinitionRow extends DataClass
     required this.goalTarget,
     this.goalUnit,
     required this.yesNoDo,
+    required this.tint,
+    required this.icon,
     required this.activeDays,
     required this.notificationDays,
     required this.startDate,
@@ -487,6 +529,16 @@ class HabitDefinitionRow extends DataClass
       map['goal_unit'] = Variable<String>(goalUnit);
     }
     map['yes_no_do'] = Variable<bool>(yesNoDo);
+    {
+      map['tint'] = Variable<String>(
+        $HabitDefinitionsTable.$convertertint.toSql(tint),
+      );
+    }
+    {
+      map['icon'] = Variable<String>(
+        $HabitDefinitionsTable.$convertericon.toSql(icon),
+      );
+    }
     map['active_days'] = Variable<int>(activeDays);
     map['notification_days'] = Variable<int>(notificationDays);
     map['start_date'] = Variable<DateTime>(startDate);
@@ -516,6 +568,8 @@ class HabitDefinitionRow extends DataClass
           ? const Value.absent()
           : Value(goalUnit),
       yesNoDo: Value(yesNoDo),
+      tint: Value(tint),
+      icon: Value(icon),
       activeDays: Value(activeDays),
       notificationDays: Value(notificationDays),
       startDate: Value(startDate),
@@ -551,6 +605,12 @@ class HabitDefinitionRow extends DataClass
       goalTarget: serializer.fromJson<int>(json['goalTarget']),
       goalUnit: serializer.fromJson<String?>(json['goalUnit']),
       yesNoDo: serializer.fromJson<bool>(json['yesNoDo']),
+      tint: $HabitDefinitionsTable.$convertertint.fromJson(
+        serializer.fromJson<String>(json['tint']),
+      ),
+      icon: $HabitDefinitionsTable.$convertericon.fromJson(
+        serializer.fromJson<String>(json['icon']),
+      ),
       activeDays: serializer.fromJson<int>(json['activeDays']),
       notificationDays: serializer.fromJson<int>(json['notificationDays']),
       startDate: serializer.fromJson<DateTime>(json['startDate']),
@@ -579,6 +639,12 @@ class HabitDefinitionRow extends DataClass
       'goalTarget': serializer.toJson<int>(goalTarget),
       'goalUnit': serializer.toJson<String?>(goalUnit),
       'yesNoDo': serializer.toJson<bool>(yesNoDo),
+      'tint': serializer.toJson<String>(
+        $HabitDefinitionsTable.$convertertint.toJson(tint),
+      ),
+      'icon': serializer.toJson<String>(
+        $HabitDefinitionsTable.$convertericon.toJson(icon),
+      ),
       'activeDays': serializer.toJson<int>(activeDays),
       'notificationDays': serializer.toJson<int>(notificationDays),
       'startDate': serializer.toJson<DateTime>(startDate),
@@ -601,6 +667,8 @@ class HabitDefinitionRow extends DataClass
     int? goalTarget,
     Value<String?> goalUnit = const Value.absent(),
     bool? yesNoDo,
+    HabitTint? tint,
+    HabitIcon? icon,
     int? activeDays,
     int? notificationDays,
     DateTime? startDate,
@@ -618,6 +686,8 @@ class HabitDefinitionRow extends DataClass
     goalTarget: goalTarget ?? this.goalTarget,
     goalUnit: goalUnit.present ? goalUnit.value : this.goalUnit,
     yesNoDo: yesNoDo ?? this.yesNoDo,
+    tint: tint ?? this.tint,
+    icon: icon ?? this.icon,
     activeDays: activeDays ?? this.activeDays,
     notificationDays: notificationDays ?? this.notificationDays,
     startDate: startDate ?? this.startDate,
@@ -645,6 +715,8 @@ class HabitDefinitionRow extends DataClass
           : this.goalTarget,
       goalUnit: data.goalUnit.present ? data.goalUnit.value : this.goalUnit,
       yesNoDo: data.yesNoDo.present ? data.yesNoDo.value : this.yesNoDo,
+      tint: data.tint.present ? data.tint.value : this.tint,
+      icon: data.icon.present ? data.icon.value : this.icon,
       activeDays: data.activeDays.present
           ? data.activeDays.value
           : this.activeDays,
@@ -675,6 +747,8 @@ class HabitDefinitionRow extends DataClass
           ..write('goalTarget: $goalTarget, ')
           ..write('goalUnit: $goalUnit, ')
           ..write('yesNoDo: $yesNoDo, ')
+          ..write('tint: $tint, ')
+          ..write('icon: $icon, ')
           ..write('activeDays: $activeDays, ')
           ..write('notificationDays: $notificationDays, ')
           ..write('startDate: $startDate, ')
@@ -697,6 +771,8 @@ class HabitDefinitionRow extends DataClass
     goalTarget,
     goalUnit,
     yesNoDo,
+    tint,
+    icon,
     activeDays,
     notificationDays,
     startDate,
@@ -718,6 +794,8 @@ class HabitDefinitionRow extends DataClass
           other.goalTarget == this.goalTarget &&
           other.goalUnit == this.goalUnit &&
           other.yesNoDo == this.yesNoDo &&
+          other.tint == this.tint &&
+          other.icon == this.icon &&
           other.activeDays == this.activeDays &&
           other.notificationDays == this.notificationDays &&
           other.startDate == this.startDate &&
@@ -737,6 +815,8 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
   final Value<int> goalTarget;
   final Value<String?> goalUnit;
   final Value<bool> yesNoDo;
+  final Value<HabitTint> tint;
+  final Value<HabitIcon> icon;
   final Value<int> activeDays;
   final Value<int> notificationDays;
   final Value<DateTime> startDate;
@@ -754,6 +834,8 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     this.goalTarget = const Value.absent(),
     this.goalUnit = const Value.absent(),
     this.yesNoDo = const Value.absent(),
+    this.tint = const Value.absent(),
+    this.icon = const Value.absent(),
     this.activeDays = const Value.absent(),
     this.notificationDays = const Value.absent(),
     this.startDate = const Value.absent(),
@@ -772,6 +854,8 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     required int goalTarget,
     this.goalUnit = const Value.absent(),
     this.yesNoDo = const Value.absent(),
+    this.tint = const Value.absent(),
+    this.icon = const Value.absent(),
     this.activeDays = const Value.absent(),
     this.notificationDays = const Value.absent(),
     this.startDate = const Value.absent(),
@@ -793,6 +877,8 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     Expression<int>? goalTarget,
     Expression<String>? goalUnit,
     Expression<bool>? yesNoDo,
+    Expression<String>? tint,
+    Expression<String>? icon,
     Expression<int>? activeDays,
     Expression<int>? notificationDays,
     Expression<DateTime>? startDate,
@@ -811,6 +897,8 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
       if (goalTarget != null) 'goal_target': goalTarget,
       if (goalUnit != null) 'goal_unit': goalUnit,
       if (yesNoDo != null) 'yes_no_do': yesNoDo,
+      if (tint != null) 'tint': tint,
+      if (icon != null) 'icon': icon,
       if (activeDays != null) 'active_days': activeDays,
       if (notificationDays != null) 'notification_days': notificationDays,
       if (startDate != null) 'start_date': startDate,
@@ -832,6 +920,8 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     Value<int>? goalTarget,
     Value<String?>? goalUnit,
     Value<bool>? yesNoDo,
+    Value<HabitTint>? tint,
+    Value<HabitIcon>? icon,
     Value<int>? activeDays,
     Value<int>? notificationDays,
     Value<DateTime>? startDate,
@@ -850,6 +940,8 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
       goalTarget: goalTarget ?? this.goalTarget,
       goalUnit: goalUnit ?? this.goalUnit,
       yesNoDo: yesNoDo ?? this.yesNoDo,
+      tint: tint ?? this.tint,
+      icon: icon ?? this.icon,
       activeDays: activeDays ?? this.activeDays,
       notificationDays: notificationDays ?? this.notificationDays,
       startDate: startDate ?? this.startDate,
@@ -893,6 +985,16 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
     if (yesNoDo.present) {
       map['yes_no_do'] = Variable<bool>(yesNoDo.value);
     }
+    if (tint.present) {
+      map['tint'] = Variable<String>(
+        $HabitDefinitionsTable.$convertertint.toSql(tint.value),
+      );
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(
+        $HabitDefinitionsTable.$convertericon.toSql(icon.value),
+      );
+    }
     if (activeDays.present) {
       map['active_days'] = Variable<int>(activeDays.value);
     }
@@ -933,6 +1035,8 @@ class HabitDefinitionsCompanion extends UpdateCompanion<HabitDefinitionRow> {
           ..write('goalTarget: $goalTarget, ')
           ..write('goalUnit: $goalUnit, ')
           ..write('yesNoDo: $yesNoDo, ')
+          ..write('tint: $tint, ')
+          ..write('icon: $icon, ')
           ..write('activeDays: $activeDays, ')
           ..write('notificationDays: $notificationDays, ')
           ..write('startDate: $startDate, ')
@@ -1339,6 +1443,8 @@ typedef $$HabitDefinitionsTableCreateCompanionBuilder =
       required int goalTarget,
       Value<String?> goalUnit,
       Value<bool> yesNoDo,
+      Value<HabitTint> tint,
+      Value<HabitIcon> icon,
       Value<int> activeDays,
       Value<int> notificationDays,
       Value<DateTime> startDate,
@@ -1358,6 +1464,8 @@ typedef $$HabitDefinitionsTableUpdateCompanionBuilder =
       Value<int> goalTarget,
       Value<String?> goalUnit,
       Value<bool> yesNoDo,
+      Value<HabitTint> tint,
+      Value<HabitIcon> icon,
       Value<int> activeDays,
       Value<int> notificationDays,
       Value<DateTime> startDate,
@@ -1453,6 +1561,18 @@ class $$HabitDefinitionsTableFilterComposer
     column: $table.yesNoDo,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<HabitTint, HabitTint, String> get tint =>
+      $composableBuilder(
+        column: $table.tint,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<HabitIcon, HabitIcon, String> get icon =>
+      $composableBuilder(
+        column: $table.icon,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<int> get activeDays => $composableBuilder(
     column: $table.activeDays,
@@ -1569,6 +1689,16 @@ class $$HabitDefinitionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get tint => $composableBuilder(
+    column: $table.tint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get activeDays => $composableBuilder(
     column: $table.activeDays,
     builder: (column) => ColumnOrderings(column),
@@ -1646,6 +1776,12 @@ class $$HabitDefinitionsTableAnnotationComposer
 
   GeneratedColumn<bool> get yesNoDo =>
       $composableBuilder(column: $table.yesNoDo, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<HabitTint, String> get tint =>
+      $composableBuilder(column: $table.tint, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<HabitIcon, String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => column);
 
   GeneratedColumn<int> get activeDays => $composableBuilder(
     column: $table.activeDays,
@@ -1743,6 +1879,8 @@ class $$HabitDefinitionsTableTableManager
                 Value<int> goalTarget = const Value.absent(),
                 Value<String?> goalUnit = const Value.absent(),
                 Value<bool> yesNoDo = const Value.absent(),
+                Value<HabitTint> tint = const Value.absent(),
+                Value<HabitIcon> icon = const Value.absent(),
                 Value<int> activeDays = const Value.absent(),
                 Value<int> notificationDays = const Value.absent(),
                 Value<DateTime> startDate = const Value.absent(),
@@ -1760,6 +1898,8 @@ class $$HabitDefinitionsTableTableManager
                 goalTarget: goalTarget,
                 goalUnit: goalUnit,
                 yesNoDo: yesNoDo,
+                tint: tint,
+                icon: icon,
                 activeDays: activeDays,
                 notificationDays: notificationDays,
                 startDate: startDate,
@@ -1779,6 +1919,8 @@ class $$HabitDefinitionsTableTableManager
                 required int goalTarget,
                 Value<String?> goalUnit = const Value.absent(),
                 Value<bool> yesNoDo = const Value.absent(),
+                Value<HabitTint> tint = const Value.absent(),
+                Value<HabitIcon> icon = const Value.absent(),
                 Value<int> activeDays = const Value.absent(),
                 Value<int> notificationDays = const Value.absent(),
                 Value<DateTime> startDate = const Value.absent(),
@@ -1796,6 +1938,8 @@ class $$HabitDefinitionsTableTableManager
                 goalTarget: goalTarget,
                 goalUnit: goalUnit,
                 yesNoDo: yesNoDo,
+                tint: tint,
+                icon: icon,
                 activeDays: activeDays,
                 notificationDays: notificationDays,
                 startDate: startDate,

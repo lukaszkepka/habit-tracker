@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/domain/habit_definition.dart';
+import '../../core/domain/habit_appearance.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_tokens.dart';
 import '../theme/habit_tints.dart';
@@ -17,7 +17,7 @@ class HabitTile extends StatelessWidget {
   const HabitTile({
     super.key,
     required this.name,
-    required this.goalType,
+    required this.icon,
     required this.tint,
     required this.subtitle,
     this.details,
@@ -32,7 +32,7 @@ class HabitTile extends StatelessWidget {
   });
 
   final String name;
-  final GoalType goalType;
+  final HabitIcon icon;
   final HabitTint tint;
 
   /// Goal text, e.g. "20 pages a day".
@@ -131,7 +131,7 @@ class HabitTile extends StatelessWidget {
       children: [
         Row(
           children: [
-            HabitIconTile(goalType: goalType, tint: tint),
+            HabitIconTile(icon: icon, tint: tint),
             const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Column(

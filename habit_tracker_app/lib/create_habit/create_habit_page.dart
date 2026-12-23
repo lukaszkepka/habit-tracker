@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/domain/habit_appearance.dart';
 import '../core/domain/habit_definition.dart';
 import '../core/domain/habit_progress.dart';
+import '../ui/components/habit_appearance_pickers.dart';
 import '../ui/components/section_header.dart';
 import '../ui/theme/app_icons.dart';
 import '../ui/theme/app_tokens.dart';
@@ -38,15 +40,18 @@ String? _validatePositiveInt(String? value) {
 }
 
 /// Create-habit form aligned with [docs/features/create_habit.md]: period,
-/// goal, days, notifications, start/end date. Pops with a
+/// goal, days, color, icon, notifications, start/end date. Pops with a
 /// [NewHabitDefinition] when creation is confirmed.
 ///
 /// With [habit] set, edits that habit instead: the form starts with its data
 /// and pops with the changed data.
 class CreateHabitPage extends StatefulWidget {
-  const CreateHabitPage({super.key, this.habit});
+  const CreateHabitPage({super.key, required this.initialTint, this.habit});
 
   final HabitDefinition? habit;
+
+  /// Color selected when the form opens.
+  final HabitTint initialTint;
 
   @override
   State<CreateHabitPage> createState() => _CreateHabitPageState();
@@ -64,6 +69,12 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
   HabitPeriod _period = HabitPeriod.daily;
   GoalType _goalType = GoalType.yesNo;
   bool _yesNoDo = true;
+  late HabitTint _tint = widget.initialTint;
+
+  /// Null until picked; the icon then follows the goal type.
+  HabitIcon? _pickedIcon;
+  HabitIcon get _icon => _pickedIcon ?? HabitIcon.forGoalType(_goalType);
+
   Set<int> _activeDays = {...allWeekdays};
   Set<int> _notificationDays = {...allWeekdays};
 
@@ -90,6 +101,7 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
     _period = habit.period;
     _goalType = habit.goalType;
     _yesNoDo = habit.yesNoDo;
+    _pickedIcon = habit.icon;
     _activeDays = {...habit.activeDays};
     _notificationDays = {...habit.notificationDays};
     _endDate = habit.endDate;
@@ -197,6 +209,8 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
       period: _period,
       goalType: _goalType,
       goalTarget: _goalTarget(),
+      tint: _tint,
+      icon: _icon,
       goalUnit: _goalType == GoalType.numeric && unit.isNotEmpty ? unit : null,
       yesNoDo: _yesNoDo,
       activeDays: isDaily ? _activeDays : allWeekdays,
@@ -484,6 +498,19 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
           ),
           const SizedBox(height: AppSpacing.l),
           _goalInputs(),
+
+          _sectionTitle('Color'),
+          HabitTintPicker(
+            selected: _tint,
+            onSelected: (tint) => setState(() => _tint = tint),
+          ),
+
+          _sectionTitle('Icon'),
+          HabitIconPicker(
+            selected: _icon,
+            tint: _tint,
+            onSelected: (icon) => setState(() => _pickedIcon = icon),
+          ),
 
           _sectionTitle('Notifications'),
           SwitchListTile(

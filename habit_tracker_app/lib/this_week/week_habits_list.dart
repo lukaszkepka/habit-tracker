@@ -5,7 +5,6 @@ import '../ui/components/habit_progress_indicator.dart';
 import '../ui/components/habit_tile.dart';
 import '../ui/components/week_dots.dart';
 import '../ui/theme/app_tokens.dart';
-import '../ui/theme/habit_tints.dart';
 
 /// Habits active in a week with their goal and week result, as cards.
 /// Tapping a card selects it.
@@ -40,8 +39,8 @@ class WeekHabitsList extends StatelessWidget {
           if (i > 0) const SizedBox(height: AppSpacing.m),
           HabitTile(
             name: week.habit.name,
-            goalType: week.habit.goalType,
-            tint: HabitTint.forHabitId(week.habit.id),
+            icon: week.habit.icon,
+            tint: week.habit.tint,
             subtitle: goalDescription(week.habit),
             selected: week.habit.id == selectedHabitId,
             onTap: () => onSelect(week.habit.id),

@@ -39,6 +39,18 @@ Habits where user needs to something for a specified period of time.
 Examples:
 - Mediate 30 minutes a day
 
+## Appearance
+
+### Color
+User picks one of 20 colors. Colors used by other habits can still be picked.
+
+For a new habit, the first color not used by any other habit is preselected. Habits that already ended or have not started yet also count as using their color. If all colors are used, the one used by the fewest habits is preselected.
+
+### Icon
+User picks one icon from a fixed set (e.g. book, dumbbell, music, water, sleep). The set also contains the goal type icons.
+
+For a new habit, the icon of the selected goal type is preselected and follows the goal type until the user picks an icon.
+
 ## Notifications
 
 User specifies when to get notification with reminder to log the activity. In most cases user selects just an hour. If the habit is "daily", notifications are sent on the selected days. If the habit is "weekly", he can select the days where he will get the notifications (all days by default).
@@ -54,4 +66,5 @@ User specifies when to get notification with reminder to log the activity. In mo
 Uses the same form as creating, with the title "Edit habit" and the current data filled in. "Save" saves the changes without an additional confirmation. Going back discards them.
 
 - If the habit has any logged activities, the goal type can't be changed, because the logged values would lose their meaning (e.g. 30 minutes would become 30 times). For the same reason a Yes/No habit with logged activities can't be changed to weekly, as Yes/No applies only to the daily period.
+- The color and icon can always be changed. The preselection rules don't apply, the form shows the current color and icon of the habit.
 - The other changes also apply to the past, so previous weeks are evaluated against the new goal, period and days.

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../domain/habit_appearance.dart';
 import '../../../domain/habit_definition.dart' show GoalType, HabitPeriod;
 
 @DataClassName('HabitDefinitionRow')
@@ -19,6 +20,12 @@ class HabitDefinitions extends Table {
 
   /// Yes/no goals: true = "do it", false = "don't do it".
   BoolColumn get yesNoDo => boolean().withDefault(const Constant(true))();
+
+  // The defaults are only needed to add the columns to an existing table.
+  TextColumn get tint =>
+      textEnum<HabitTint>().withDefault(const Constant('teal'))();
+  TextColumn get icon =>
+      textEnum<HabitIcon>().withDefault(const Constant('check'))();
 
   /// Weekday bitmask (bit 0 = Monday ... bit 6 = Sunday).
   IntColumn get activeDays => integer().withDefault(const Constant(0x7f))();

@@ -1,3 +1,4 @@
+import '../core/domain/habit_appearance.dart';
 import '../core/domain/habit_definition.dart';
 import '../core/domain/habit_progress.dart';
 
@@ -7,7 +8,8 @@ class ActiveHabit {
     required this.definition,
     required this.id,
     required this.name,
-    required this.goalType,
+    required this.icon,
+    required this.tint,
     required this.goal,
     required this.lastRecordDate,
     required this.started,
@@ -18,7 +20,8 @@ class ActiveHabit {
       definition: habit,
       id: habit.id,
       name: habit.name,
-      goalType: habit.goalType,
+      icon: habit.icon,
+      tint: habit.tint,
       goal: goalDescription(habit),
       lastRecordDate: habit.lastRecordedAt,
       started: habit.startDate,
@@ -29,7 +32,8 @@ class ActiveHabit {
   final HabitDefinition definition;
   final int id;
   final String name;
-  final GoalType goalType;
+  final HabitIcon icon;
+  final HabitTint tint;
 
   /// Human readable goal, e.g. "30 minutes a day".
   final String goal;

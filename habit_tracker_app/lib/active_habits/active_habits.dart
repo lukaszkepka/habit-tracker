@@ -9,7 +9,6 @@ import '../ui/components/habit_tile.dart';
 import '../ui/components/skeleton_list.dart';
 import '../ui/theme/app_icons.dart';
 import '../ui/theme/app_tokens.dart';
-import '../ui/theme/habit_tints.dart';
 import 'active_habit.dart';
 import 'delete_habit_flow.dart';
 
@@ -143,8 +142,8 @@ class _ActiveHabitsListState extends State<ActiveHabitsList> {
               return HabitTile(
                 key: ValueKey(habit.id),
                 name: habit.name,
-                goalType: habit.goalType,
-                tint: HabitTint.forHabitId(habit.id),
+                icon: habit.icon,
+                tint: habit.tint,
                 subtitle: habit.goal,
                 details:
                     'Last record $lastRecord\nStarted ${_formatCalendarDate(habit.started)}',

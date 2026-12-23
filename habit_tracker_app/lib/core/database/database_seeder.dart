@@ -1,3 +1,4 @@
+import '../domain/habit_appearance.dart';
 import '../domain/habit_definition.dart';
 import '../domain/habits_repository.dart';
 import '../logger.dart';
@@ -29,6 +30,8 @@ List<_SeedHabit> _seedHabits(DateTime startDate) => [
   _SeedHabit(
     NewHabitDefinition(
       name: 'Practice guitar',
+      tint: HabitTint.amber,
+      icon: HabitIcon.music,
       period: HabitPeriod.daily,
       goalType: GoalType.time,
       goalTarget: 30,
@@ -59,6 +62,8 @@ List<_SeedHabit> _seedHabits(DateTime startDate) => [
   _SeedHabit(
     NewHabitDefinition(
       name: 'Train',
+      tint: HabitTint.coral,
+      icon: HabitIcon.dumbbell,
       period: HabitPeriod.daily,
       goalType: GoalType.numeric,
       goalTarget: 1,
@@ -78,6 +83,8 @@ List<_SeedHabit> _seedHabits(DateTime startDate) => [
   _SeedHabit(
     NewHabitDefinition(
       name: 'Read',
+      tint: HabitTint.violet,
+      icon: HabitIcon.book,
       period: HabitPeriod.weekly,
       goalType: GoalType.numeric,
       goalTarget: 100,
@@ -100,6 +107,8 @@ List<_SeedHabit> _seedHabits(DateTime startDate) => [
   _SeedHabit(
     NewHabitDefinition(
       name: 'Do not use social media',
+      tint: HabitTint.blue,
+      icon: HabitIcon.noPhone,
       period: HabitPeriod.daily,
       goalType: GoalType.yesNo,
       goalTarget: 1,

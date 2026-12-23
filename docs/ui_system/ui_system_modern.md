@@ -56,7 +56,7 @@ Scheme role overrides:
 ### Accent tints (habit colors)
 
 Each habit picks one tint. It is used for the **icon tile** (rounded square behind the
-goal-type icon) and the soft corner glow on its card — never for text.
+habit icon) and the soft corner glow on its card — never for text.
 
 | Token | Value | Tile fill | Glow |
 |---|---|---|---|
@@ -65,6 +65,21 @@ goal-type icon) and the soft corner glow on its card — never for text.
 | `tintCoral` | `#E8604C` | solid | 24% alpha |
 | `tintViolet` | `#8B6CF0` | solid | 24% alpha |
 | `tintBlue` | `#3D8BFD` | solid | 24% alpha |
+| `tintPink` | `#EC6FA9` | solid | 24% alpha |
+| `tintGreen` | `#45B054` | solid | 24% alpha |
+| `tintBrown` | `#A5714F` | solid | 24% alpha |
+| `tintCyan` | `#22B5DB` | solid | 24% alpha |
+| `tintOrange` | `#F27A1A` | solid | 24% alpha |
+| `tintIndigo` | `#4C55D9` | solid | 24% alpha |
+| `tintLime` | `#93BC2B` | solid | 24% alpha |
+| `tintMagenta` | `#C548D1` | solid | 24% alpha |
+| `tintSlate` | `#6E8198` | solid | 24% alpha |
+| `tintYellow` | `#D1AE12` | solid | 24% alpha |
+| `tintCrimson` | `#C42B50` | solid | 24% alpha |
+| `tintForest` | `#26794F` | solid | 24% alpha |
+| `tintNavy` | `#2A5B9E` | solid | 24% alpha |
+| `tintPlum` | `#86407F` | solid | 24% alpha |
+| `tintOlive` | `#7C7D32` | solid | 24% alpha |
 | `onTint` | `#FFFFFF` | icon on tile | — |
 
 Glow = `RadialGradient` from the card's top-right (or bottom-right) corner,
@@ -174,6 +189,41 @@ Habit goal type icons:
 | numeric | `tag` |
 | time | `timer_outlined` |
 
+Habit icons (picked by the user; `check`, `number` and `timer` are the goal type icons):
+
+| Habit icon | Icon |
+|---|---|
+| check | `task_alt_rounded` |
+| number | `tag_rounded` |
+| timer | `timer_outlined` |
+| book | `menu_book_outlined` |
+| write | `edit_note_rounded` |
+| study | `school_outlined` |
+| language | `translate_rounded` |
+| code | `code_rounded` |
+| music | `music_note_outlined` |
+| art | `palette_outlined` |
+| dumbbell | `fitness_center_rounded` |
+| run | `directions_run_rounded` |
+| walk | `directions_walk_rounded` |
+| bike | `directions_bike_rounded` |
+| swim | `pool_rounded` |
+| meditation | `self_improvement_rounded` |
+| sleep | `bedtime_outlined` |
+| water | `water_drop_outlined` |
+| food | `restaurant_rounded` |
+| coffee | `coffee_outlined` |
+| medication | `medication_outlined` |
+| heart | `favorite_border_rounded` |
+| noSmoking | `smoke_free_rounded` |
+| noPhone | `phonelink_erase_rounded` |
+| cleaning | `cleaning_services_outlined` |
+| plant | `local_florist_outlined` |
+| pet | `pets_rounded` |
+| people | `people_outline_rounded` |
+| work | `work_outline_rounded` |
+| money | `savings_outlined` |
+
 ## Components
 
 Reusable widgets live in `lib/ui/components/`. Each one uses only tokens.
@@ -186,12 +236,12 @@ The signature component — a dark card with a big number.
 - Top-left: `HabitIconTile` (optional). Top-right: `more_vert` 16 `onSurfaceVariant` (optional).
 - Body: value in `headlineSmall` (or `displaySmall` for the hero card),
   caption in `bodySmall` below with `xxs` gap.
-- Trailing / bottom: one visual — `ProgressRing`, `ProgressBar` or `Sparkline`.
+- Trailing / bottom: one visual — `ProgressRing`, `ProgressBar`, `HabitBars` or `Sparkline`.
 - Example: "5/7" · "**71%** this week" · ring.
 
 ### HabitIconTile
 
-- 40×40, radius `radiusS`, fill = habit `tint*`, icon 20 `onTint` (goal type icon).
+- 40×40, radius `radiusS`, fill = habit `tint*`, icon 20 `onTint` (habit icon).
 
 ### DayCell
 
@@ -233,8 +283,15 @@ Shows progress of the current period.
 - in progress → value arc in `primary` (or `habitPartial` once period is almost over),
   fraction/percent in `labelSmall` centered inside.
 - not started → track only.
-- Large variant (hero, e.g. weekly overview): 160×160, stroke 14, **concentric rings**
-  — one ring per top habit (max 3), 6px apart, inner rings in lighter tints.
+
+### HabitBars
+
+Progress of several habits side by side (hero card on This week).
+
+- One vertical bar per habit: 12×96, radius `radiusFull`, track `surfaceContainerHighest`,
+  fill in the habit tint, from the bottom.
+- Small `HabitIconTile` (28×28, icon 16) centered below each bar, gap `s`.
+- Gap `s` between habits, right aligned; wraps to the next row (gap `l`) when out of space.
 
 ### ProgressBar
 
@@ -282,7 +339,11 @@ Shows progress of the current period.
 - Vertical gap between fields: `l`.
 - Choices with ≤ 3 options → `SegmentedButton` styled as pills (period, goal type).
 - Weekday selection → row of 7 circular `FilterChip`s (single letter labels), selected = `primary` fill.
-- Habit color → row of `tint*` swatches (32px circles), selected has 2px `onSurface` ring.
+- Habit color → wrapping rows of `tint*` swatches (32px circles, 48dp tap target), selected has
+  2px `onSurface` ring and a check in `onTint`.
+- Habit icon → wrapping rows of 40×40 tiles (radius `radiusS`, 48dp tap target) in
+  `surfaceContainerHighest` with an `onSurfaceVariant` icon; selected looks like `HabitIconTile`
+  with a 2px `onSurface` ring.
 - Time/date → `ListTile` with trailing icon opening the platform picker.
 - Validation errors shown under the field in `error`; Save stays enabled and validates on press.
 
@@ -290,7 +351,7 @@ Shows progress of the current period.
 
 - Shell: top app bar (transparent, no elevation, title `titleLarge`) + bottom `NavigationBar`
   on `surfaceContainer`, indicator pill in `primary` @ 20% — see [ui_scaffold](../features/ui_scaffold.md).
-- This week screen leads with a hero `StatCard` (concentric rings + "x/y this week"),
+- This week screen leads with a hero `StatCard` ("x/y this week" + `HabitBars` on the right),
   then the week `DayCell` row, then `HabitTile` cards.
 - Top-level screens are tabs; detail / create / edit screens are **pushed full-screen pages**
   with a back arrow and the primary action in the app bar or bottom of the form.
@@ -331,9 +392,9 @@ Rings, bars and numbers animate from the previous value (numbers count up, 400 m
 |---|---|
 | Base palette, typography, component themes | `lib/ui/theme/modern_theme.dart` → `ModernTheme.dark()` / `ModernTheme.light()` returning `ThemeData` |
 | Habit status colors | `lib/ui/theme/habit_colors.dart` → `HabitColors` `ThemeExtension`, with `HabitColors.modernDark` / `.modernLight` |
-| Accent tints | `lib/ui/theme/habit_tints.dart` → `enum HabitTint { teal, amber, coral, violet, blue }` + `ThemeExtension` for values |
+| Accent tints | `lib/core/domain/habit_appearance.dart` → `enum HabitTint`; `lib/ui/theme/habit_tints.dart` → `HabitTints` `ThemeExtension` for values |
 | Spacing, radii, shadows | `lib/ui/theme/app_tokens.dart` → `AppSpacing.l`, `AppRadius.m`, `AppShadows.card` (values per theme) |
-| Icons per concept | `lib/ui/theme/app_icons.dart` → e.g. `AppIcons.goalType(GoalType)` |
+| Icons per concept | `lib/ui/theme/app_icons.dart` → e.g. `AppIcons.habit(HabitIcon)` |
 | Components | `lib/ui/components/<component>.dart` (`stat_card.dart`, `progress_ring.dart`, `sparkline.dart`, ...) |
 | Theme wiring | `main.dart` → `theme: ModernTheme.light(), darkTheme: ModernTheme.dark(), themeMode: ThemeMode.system` |
 

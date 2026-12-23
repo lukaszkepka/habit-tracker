@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/domain/habit_appearance.dart';
 import '../core/domain/habit_definition.dart';
 import '../core/domain/habits_repository.dart';
 import '../core/logger.dart';
@@ -11,9 +12,13 @@ Future<void> createHabit(
   BuildContext context,
   HabitsRepository repository,
 ) async {
+  final habits = await repository.watchHabits().first;
+  if (!context.mounted) return;
   final created = await Navigator.of(context).push<NewHabitDefinition>(
     MaterialPageRoute<NewHabitDefinition>(
-      builder: (context) => const CreateHabitPage(),
+      builder: (context) => CreateHabitPage(
+        initialTint: HabitTint.preselected(habits.map((h) => h.tint)),
+      ),
     ),
   );
   if (created == null) {
@@ -38,7 +43,8 @@ Future<void> editHabit(
   final messenger = ScaffoldMessenger.of(context);
   final edited = await Navigator.of(context).push<NewHabitDefinition>(
     MaterialPageRoute<NewHabitDefinition>(
-      builder: (context) => CreateHabitPage(habit: habit),
+      builder: (context) =>
+          CreateHabitPage(habit: habit, initialTint: habit.tint),
     ),
   );
   if (edited == null) return;
@@ -53,6 +59,8 @@ Future<void> editHabit(
         period: edited.period,
         goalType: edited.goalType,
         goalTarget: edited.goalTarget,
+        tint: edited.tint,
+        icon: edited.icon,
         goalUnit: edited.goalUnit,
         yesNoDo: edited.yesNoDo,
         activeDays: edited.activeDays,

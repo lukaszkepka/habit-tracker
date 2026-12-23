@@ -14,6 +14,7 @@ class StatCard extends StatelessWidget {
     this.caption,
     this.leading,
     this.visual,
+    this.side,
     this.hero = false,
     this.glow,
     this.semanticsLabel,
@@ -29,6 +30,9 @@ class StatCard extends StatelessWidget {
 
   /// Trailing visual.
   final Widget? visual;
+
+  /// Visual filling the space to the right of the text, e.g. [HabitBars].
+  final Widget? side;
 
   /// Uses `displaySmall` for the number and the large radius.
   final bool hero;
@@ -98,7 +102,26 @@ class StatCard extends StatelessWidget {
       child: AppCard(
         radius: hero ? AppRadius.l : AppRadius.m,
         glow: glow,
-        child: SizedBox(width: double.infinity, child: content),
+        child: SizedBox(
+          width: double.infinity,
+          child: side == null
+              ? content
+              : LayoutBuilder(
+                  builder: (context, constraints) => Row(
+                    children: [
+                      // Large text must not push the visual out of the card.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth / 2,
+                        ),
+                        child: content,
+                      ),
+                      const SizedBox(width: AppSpacing.l),
+                      Expanded(child: side!),
+                    ],
+                  ),
+                ),
+        ),
       ),
     );
   }
