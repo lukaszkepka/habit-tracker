@@ -1,9 +1,6 @@
 import 'habit_definition.dart';
 import 'habit_log.dart';
 
-/// Short weekday names indexed by [DateTime.weekday] - 1.
-const weekdayAbbreviations = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Adds calendar days (DST-safe, unlike adding a [Duration]).
@@ -172,31 +169,3 @@ class HabitWeek {
   final List<DayInfo> days;
   final WeekProgress progress;
 }
-
-/// Human readable goal, e.g. "30 minutes a day", "3 times a week",
-/// "Once daily on Tue, Thu".
-String goalDescription(HabitDefinition habit) {
-  final target = habit.goalTarget;
-  final amount = switch (habit.goalType) {
-    GoalType.yesNo => habit.yesNoDo ? 'Do' : "Don't do",
-    GoalType.time => '$target minutes',
-    GoalType.numeric when habit.goalUnit?.isNotEmpty ?? false =>
-      '$target ${habit.goalUnit}',
-    GoalType.numeric => target == 1 ? 'Once' : '$target times',
-  };
-
-  if (habit.period == HabitPeriod.weekly) return '$amount a week';
-
-  final allDays = habit.activeDays.length == allWeekdays.length;
-  if (habit.goalType == GoalType.yesNo) {
-    return allDays
-        ? '$amount daily'
-        : '$amount daily on ${_formatDays(habit.activeDays)}';
-  }
-  return allDays
-      ? '$amount a day'
-      : '$amount daily on ${_formatDays(habit.activeDays)}';
-}
-
-String _formatDays(Set<int> days) =>
-    (days.toList()..sort()).map((d) => weekdayAbbreviations[d - 1]).join(', ');

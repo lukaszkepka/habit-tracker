@@ -1,0 +1,215 @@
+{
+  "@@locale": "en",
+
+  "cancel": "Cancel",
+  "save": "Save",
+  "edit": "Edit",
+  "delete": "Delete",
+  "undo": "Undo",
+  "retry": "Retry",
+  "loading": "Loading",
+  "comingSoon": "Coming soon",
+  "habits": "Habits",
+  "createHabit": "Create habit",
+  "noHabitsYet": "No habits yet",
+  "couldNotLoadHabits": "Could not load habits",
+  "hours": "Hours",
+  "minutes": "Minutes",
+  "enterPositiveNumber": "Enter a whole number ≥ 1",
+  "enterAtLeastOneMinute": "Enter at least 1 minute",
+
+  "thisWeek": "This week",
+  "record": "Record",
+  "history": "History",
+  "historyComingSoon": "Activity history is coming soon.",
+
+  "settings": "Settings",
+  "language": "Language",
+  "couldNotSaveLanguage": "Could not save the language. Try again.",
+
+  "weekdayName": "{day, select, 1{Monday} 2{Tuesday} 3{Wednesday} 4{Thursday} 5{Friday} 6{Saturday} 7{Sunday} other{}}",
+  "@weekdayName": {
+    "description": "Starts with a capital letter; the first letter is shown above the days of the week view. 1 = Monday.",
+    "placeholders": {"day": {"type": "String"}}
+  },
+  "weekdayShort": "{day, select, 1{Mon} 2{Tue} 3{Wed} 4{Thu} 5{Fri} 6{Sat} 7{Sun} other{}}",
+  "@weekdayShort": {"placeholders": {"day": {"type": "String"}}},
+
+  "goalDo": "Do",
+  "goalAvoid": "Don't do",
+  "goalMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@goalMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "goalTimes": "{count, plural, =1{Once} other{{count} times}}",
+  "@goalTimes": {"placeholders": {"count": {"type": "int"}}},
+  "goalYesNoDaily": "{action} daily",
+  "@goalYesNoDaily": {
+    "description": "action is goalDo or goalAvoid.",
+    "placeholders": {"action": {"type": "String"}}
+  },
+  "goalYesNoOnDays": "{action} daily on {days}",
+  "@goalYesNoOnDays": {
+    "placeholders": {"action": {"type": "String"}, "days": {"type": "String"}}
+  },
+  "goalPerDay": "{amount} a day",
+  "@goalPerDay": {
+    "description": "amount is goalMinutes, goalTimes or a number with the unit entered by the user.",
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "goalOnDays": "{amount} daily on {days}",
+  "@goalOnDays": {
+    "placeholders": {"amount": {"type": "String"}, "days": {"type": "String"}}
+  },
+  "goalPerWeek": "{amount} a week",
+  "@goalPerWeek": {"placeholders": {"amount": {"type": "String"}}},
+
+  "addHabit": "Add habit",
+  "createFirstHabit": "Create your first habit to start tracking.",
+  "lastRecordNever": "Last record never",
+  "lastRecord": "{days, select, 0{Last record today} 1{Last record yesterday} 2{Last record two days ago} 3{Last record three days ago} 4{Last record four days ago} 5{Last record five days ago} 6{Last record six days ago} 7{Last record seven days ago} 8{Last record eight days ago} 9{Last record nine days ago} 10{Last record ten days ago} other{Last record {days} days ago}}",
+  "@lastRecord": {"placeholders": {"days": {"type": "String"}}},
+  "startedOn": "Started {date}",
+  "@startedOn": {"placeholders": {"date": {"type": "String"}}},
+  "showOptions": "Show options",
+  "hideOptions": "Hide options",
+  "deleteHabit": "Delete habit",
+  "deleteHabitQuestion": "Delete “{name}” and all its logged activities? This can’t be undone.",
+  "@deleteHabitQuestion": {"placeholders": {"name": {"type": "String"}}},
+  "habitDeleted": "“{name}” deleted",
+  "@habitDeleted": {"placeholders": {"name": {"type": "String"}}},
+  "couldNotDeleteHabit": "Could not delete the habit. Try again.",
+
+  "newHabit": "New habit",
+  "editHabit": "Edit habit",
+  "createHabitQuestion": "Save “{name}” and add it to your active habits?",
+  "@createHabitQuestion": {"placeholders": {"name": {"type": "String"}}},
+  "create": "Create",
+  "habitCreated": "“{name}” created",
+  "@habitCreated": {"placeholders": {"name": {"type": "String"}}},
+  "habitSaved": "“{name}” saved",
+  "@habitSaved": {"placeholders": {"name": {"type": "String"}}},
+  "couldNotSaveHabit": "Could not save the habit. Try again.",
+  "remindersBlocked": "Reminders are blocked, allow notifications in the system settings.",
+  "name": "Name",
+  "enterName": "Enter a name",
+  "description": "Description",
+  "period": "Period",
+  "periodHint": "Logged activities are evaluated against the goal in this period.",
+  "periodDaily": "Daily",
+  "periodWeekly": "Weekly",
+  "days": "Days",
+  "daysHint": "Logs on other days do not count to the goal.",
+  "goal": "Goal",
+  "goalTypeLocked": "The goal type cannot be changed, because the habit already has logged activities.",
+  "goalTypeYesNo": "Yes/No",
+  "goalTypeNumeric": "Numeric",
+  "goalTypeTime": "Time",
+  "yesDoIt": "Yes – do it",
+  "noAvoidIt": "No – avoid it",
+  "target": "Target",
+  "unitOptional": "Unit (optional)",
+  "unitExample": "e.g. pages",
+  "invalidTime": "Invalid time",
+  "appearance": "Appearance",
+  "color": "Color",
+  "icon": "Icon",
+  "notifications": "Notifications",
+  "remindMe": "Remind me to log the activity",
+  "notificationTime": "Time",
+  "sentOnHabitDays": "Sent on the selected habit days.",
+  "dates": "Dates",
+  "startDate": "Start date",
+  "endDate": "End date",
+  "noEndDate": "None",
+  "clearEndDate": "Clear end date",
+
+  "tintName": "{tint, select, teal{Teal} amber{Amber} coral{Coral} violet{Violet} blue{Blue} pink{Pink} green{Green} brown{Brown} cyan{Cyan} orange{Orange} indigo{Indigo} lime{Lime} magenta{Magenta} slate{Slate} yellow{Yellow} crimson{Crimson} forest{Forest} navy{Navy} plum{Plum} olive{Olive} other{{tint}}}",
+  "@tintName": {
+    "description": "Keys are the names of the HabitTint values.",
+    "placeholders": {"tint": {"type": "String"}}
+  },
+  "iconName": "{icon, select, check{Check} number{Number} timer{Timer} book{Book} write{Writing} study{Study} language{Language} code{Code} music{Music} art{Art} dumbbell{Dumbbell} run{Running} walk{Walking} bike{Cycling} swim{Swimming} meditation{Meditation} sleep{Sleep} water{Water} food{Food} coffee{Coffee} medication{Medication} heart{Heart} noSmoking{No smoking} noPhone{No phone} cleaning{Cleaning} plant{Plant} pet{Pet} people{People} work{Work} money{Money} other{{icon}}}",
+  "@iconName": {
+    "description": "Keys are the names of the HabitIcon values.",
+    "placeholders": {"icon": {"type": "String"}}
+  },
+
+  "recordActivity": "Record activity",
+  "createHabitToLog": "Create a habit to log your first activity.",
+  "noActiveHabitsOnDate": "No habits are active on this date.",
+  "habit": "Habit",
+  "chooseHabit": "Choose a habit",
+  "date": "Date",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "dateWithYear": "{date}, {year}",
+  "@dateWithYear": {
+    "description": "date is e.g. Thu, Dec 3.",
+    "placeholders": {"date": {"type": "String"}, "year": {"type": "String"}}
+  },
+  "noteOptional": "Note (optional)",
+  "activityLogged": "“{name}” logged",
+  "@activityLogged": {"placeholders": {"name": {"type": "String"}}},
+  "couldNotSaveActivity": "Could not save the activity. Try again.",
+  "couldNotUndo": "Could not undo. Try again.",
+  "dayNotScheduled": "This day is not scheduled, so it will not count to the goal.",
+  "alreadyAnswered": "Already answered: {answer}. Saving replaces this answer.",
+  "@alreadyAnswered": {"placeholders": {"answer": {"type": "String"}}},
+  "minutesAfterOf": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@minutesAfterOf": {
+    "description": "The target in loggedOnDay and loggedInWeek.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "loggedOnDay": "{logged} of {target} logged on this day",
+  "@loggedOnDay": {
+    "placeholders": {"logged": {"type": "int"}, "target": {"type": "String"}}
+  },
+  "loggedInWeek": "{logged} of {target} logged in this week",
+  "@loggedInWeek": {
+    "placeholders": {"logged": {"type": "int"}, "target": {"type": "String"}}
+  },
+  "answerDone": "Done",
+  "answerNotDone": "Not done",
+  "answerAvoided": "Avoided it",
+  "answerSlipped": "Slipped",
+  "chooseAnswer": "Choose an answer",
+  "value": "Value",
+  "enterAtMostOneDay": "Enter at most 24 hours",
+
+  "couldNotLoadLogs": "Could not load logs",
+  "noHabitsThisWeek": "No habits this week",
+  "createHabitOnHabitsTab": "Create a habit on the Habits tab to start tracking.",
+  "ofWeeklyGoals": "of your weekly goals",
+  "noneCompleted": "No habits completed",
+  "noneCompletedYet": "No habits completed yet",
+  "allCompleted": "{total, plural, =1{1 habit completed} other{All {total} habits completed}}",
+  "@allCompleted": {"placeholders": {"total": {"type": "int"}}},
+  "someCompleted": "{reached} of {total} habits completed",
+  "@someCompleted": {
+    "description": "total is at least 2.",
+    "placeholders": {"reached": {"type": "int"}, "total": {"type": "int"}}
+  },
+
+  "dayToday": "today",
+  "dayGoalReached": "goal reached",
+  "dayPartOfGoal": "{percent}% of goal",
+  "@dayPartOfGoal": {"placeholders": {"percent": {"type": "int"}}},
+  "dayGoalMissed": "goal missed",
+  "dayScheduled": "scheduled",
+  "dayNotScheduledLabel": "not scheduled",
+  "dayHasLogs": "has logs",
+  "weekGoalMissed": "Goal missed, {done} of {target}",
+  "@weekGoalMissed": {
+    "placeholders": {"done": {"type": "int"}, "target": {"type": "int"}}
+  },
+  "weekGoalReached": "Goal reached, {done} of {target}",
+  "@weekGoalReached": {
+    "placeholders": {"done": {"type": "int"}, "target": {"type": "int"}}
+  },
+  "weekInProgress": "In progress, {done} of {target}",
+  "@weekInProgress": {
+    "placeholders": {"done": {"type": "int"}, "target": {"type": "int"}}
+  },
+
+  "reminderChannelName": "Habit reminders",
+  "reminderChannelDescription": "Reminders to log the activity of your habits"
+}

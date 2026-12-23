@@ -12,6 +12,7 @@ class StatCard extends StatelessWidget {
     required this.value,
     this.captionEmphasis,
     this.caption,
+    this.secondaryCaption,
     this.leading,
     this.visual,
     this.side,
@@ -25,13 +26,16 @@ class StatCard extends StatelessWidget {
   final String? captionEmphasis;
   final String? caption;
 
+  /// Second muted line, below [caption].
+  final String? secondaryCaption;
+
   /// Top-left, e.g. a [HabitIconTile].
   final Widget? leading;
 
   /// Trailing visual.
   final Widget? visual;
 
-  /// Visual filling the space to the right of the text, e.g. [HabitBars].
+  /// Visual in the right two thirds of the card, e.g. [HabitBars].
   final Widget? side;
 
   /// Uses `displaySmall` for the number and the large radius.
@@ -57,7 +61,13 @@ class StatCard extends StatelessWidget {
           leading!,
           const SizedBox(height: AppSpacing.m),
         ],
-        DefaultTextStyle.merge(style: numberStyle, child: value),
+        DefaultTextStyle.merge(
+          style: numberStyle,
+          // Next to [side] the number shrinks instead of breaking.
+          child: side == null
+              ? value
+              : FittedBox(fit: BoxFit.scaleDown, child: value),
+        ),
         if (captionEmphasis != null || caption != null) ...[
           const SizedBox(height: AppSpacing.xxs),
           Text.rich(
@@ -76,6 +86,15 @@ class StatCard extends StatelessWidget {
                 if (caption != null) TextSpan(text: caption),
               ],
             ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+        if (secondaryCaption != null) ...[
+          const SizedBox(height: AppSpacing.s),
+          Text(
+            secondaryCaption!,
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
@@ -106,20 +125,16 @@ class StatCard extends StatelessWidget {
           width: double.infinity,
           child: side == null
               ? content
-              : LayoutBuilder(
-                  builder: (context, constraints) => Row(
-                    children: [
-                      // Large text must not push the visual out of the card.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: constraints.maxWidth / 2,
-                        ),
+              : Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.m),
                         child: content,
                       ),
-                      const SizedBox(width: AppSpacing.l),
-                      Expanded(child: side!),
-                    ],
-                  ),
+                    ),
+                    Expanded(flex: 2, child: side!),
+                  ],
                 ),
         ),
       ),

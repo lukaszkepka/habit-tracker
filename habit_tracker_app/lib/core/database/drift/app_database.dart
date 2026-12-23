@@ -3,12 +3,13 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../domain/habit_appearance.dart' show HabitIcon, HabitTint;
 import '../../domain/habit_definition.dart' show GoalType, HabitPeriod;
+import 'tables/app_settings.dart';
 import 'tables/habit_definitions.dart';
 import 'tables/habit_logs.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [HabitDefinitions, HabitLogs])
+@DriftDatabase(tables: [HabitDefinitions, HabitLogs, AppSettings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(
@@ -25,14 +26,18 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
-      if (from == 2) {
-        await transaction(() => _addAppearance(m));
+      if (from >= 2) {
+        await transaction(() async {
+          if (from == 2) await _addAppearance(m);
+          // Version 3 -> 4.
+          await m.createTable(appSettings);
+        });
         return;
       }
       // Version 1 was pre-release: drop everything and start fresh.

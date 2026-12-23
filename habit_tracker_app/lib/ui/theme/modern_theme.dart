@@ -182,9 +182,9 @@ abstract final class ModernTheme {
           borderSide: BorderSide(color: scheme.error, width: 1.5),
         ),
       ),
-      // Weekday chips: circular, `primary` fill when selected.
+      // Weekday chips: pills, `primary` fill when selected.
       chipTheme: ChipThemeData(
-        shape: const CircleBorder(),
+        shape: const StadiumBorder(),
         side: BorderSide.none,
         showCheckmark: false,
         backgroundColor: scheme.surfaceContainerHigh,
@@ -194,7 +194,7 @@ abstract final class ModernTheme {
           color: scheme.onPrimary,
         ),
         padding: const EdgeInsets.all(AppSpacing.s),
-        labelPadding: EdgeInsets.zero,
+        labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(shape: buttonShape, minimumSize: minButtonSize),

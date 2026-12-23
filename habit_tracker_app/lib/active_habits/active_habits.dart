@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../create_habit/create_habit_flow.dart';
 import '../core/domain/habits_repository.dart';
+import '../l10n/l10n.dart';
 import '../record_activity/record_activity_dialog.dart';
 import '../ui/components/app_fab.dart';
 import '../ui/components/empty_state.dart';
@@ -20,32 +21,17 @@ String _formatCalendarDate(DateTime d) {
   return '$day-$m-$y';
 }
 
-const _numberWords = [
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-];
-
-/// How long ago [date] was in calendar days: "never", "today", "yesterday",
-/// "two days ago", "11 days ago".
-String _formatLastRecord(DateTime? date, DateTime now) {
-  if (date == null) return 'never';
+/// How long ago [date] was in calendar days, e.g. "Last record never",
+/// "Last record yesterday", "Last record two days ago".
+String _formatLastRecord(AppLocalizations l10n, DateTime? date, DateTime now) {
+  if (date == null) return l10n.lastRecordNever;
   // UTC, as a local day can have 23 or 25 hours around DST changes.
   final days = DateTime.utc(
     now.year,
     now.month,
     now.day,
   ).difference(DateTime.utc(date.year, date.month, date.day)).inDays;
-  if (days <= 0) return 'today';
-  if (days == 1) return 'yesterday';
-  final count = days <= 10 ? _numberWords[days - 2] : '$days';
-  return '$count days ago';
+  return l10n.lastRecord('${days < 0 ? 0 : days}');
 }
 
 /// Lists all habits: name, goal, last record date, started date. Each one can
@@ -89,13 +75,14 @@ class _ActiveHabitsListState extends State<ActiveHabitsList> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // The top and bottom menus are provided by AppShell; this Scaffold only
     // hosts the add button.
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: AppFab(
         icon: AppIcons.add,
-        tooltip: 'Add habit',
+        tooltip: l10n.addHabit,
         onPressed: _openCreateHabit,
       ),
       body: StreamBuilder<List<ActiveHabit>>(
@@ -103,7 +90,7 @@ class _ActiveHabitsListState extends State<ActiveHabitsList> {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return EmptyState.error(
-              title: 'Could not load habits',
+              title: l10n.couldNotLoadHabits,
               message: '${snapshot.error}',
               onRetry: () => setState(() => _habits = _watch()),
             );
@@ -115,9 +102,9 @@ class _ActiveHabitsListState extends State<ActiveHabitsList> {
           if (habits.isEmpty) {
             return EmptyState(
               icon: AppIcons.habits,
-              title: 'No habits yet',
-              message: 'Create your first habit to start tracking.',
-              actionLabel: 'Create habit',
+              title: l10n.noHabitsYet,
+              message: l10n.createFirstHabit,
+              actionLabel: l10n.createHabit,
               onAction: _openCreateHabit,
             );
           }
@@ -135,6 +122,7 @@ class _ActiveHabitsListState extends State<ActiveHabitsList> {
             itemBuilder: (context, index) {
               final habit = habits[index];
               final lastRecord = _formatLastRecord(
+                l10n,
                 habit.lastRecordDate,
                 DateTime.now(),
               );
@@ -144,9 +132,9 @@ class _ActiveHabitsListState extends State<ActiveHabitsList> {
                 name: habit.name,
                 icon: habit.icon,
                 tint: habit.tint,
-                subtitle: habit.goal,
+                subtitle: l10n.goalDescription(habit.definition),
                 details:
-                    'Last record $lastRecord\nStarted ${_formatCalendarDate(habit.started)}',
+                    '$lastRecord\n${l10n.startedOn(_formatCalendarDate(habit.started))}',
                 onDoubleTap: () => recordActivity(
                   this.context,
                   widget.repository,
@@ -158,7 +146,7 @@ class _ActiveHabitsListState extends State<ActiveHabitsList> {
                 actions: [
                   IconButton(
                     icon: const Icon(AppIcons.edit),
-                    tooltip: 'Edit',
+                    tooltip: l10n.edit,
                     onPressed: () => editHabit(
                       this.context,
                       widget.repository,
@@ -167,7 +155,7 @@ class _ActiveHabitsListState extends State<ActiveHabitsList> {
                   ),
                   IconButton(
                     icon: const Icon(AppIcons.delete),
-                    tooltip: 'Delete',
+                    tooltip: l10n.delete,
                     onPressed: () => deleteHabit(
                       this.context,
                       widget.repository,

@@ -10,11 +10,12 @@ Contains:
 ### Current screen name
 Placement: left 
 Content: Name of the current screen, for example for active_habit it should display "Habits"
+Exception: this_week displays the selected week range, e.g. "21 – 27 December 2026", with the month in the language of the app (see features/this_week.md). A long range is displayed in a smaller font to fit
 
 ### Settings
 Placement: right 
 Content: Just the icon for settings
-On click: should open the settings screen (not implemented yet)
+On click: opens the settings screen (see features/settings.md)
 
 ## The bottom menu
 

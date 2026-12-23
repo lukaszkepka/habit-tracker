@@ -36,6 +36,13 @@ abstract final class AppLayout {
 
   /// Minimum tap target size.
   static const double minTapTarget = 48;
+
+  /// Below this height (e.g. a phone in landscape) nothing is pinned above a
+  /// list, as there would be no space left for it.
+  static const double minHeightForPinned = 420;
+
+  /// Largest part of the height taken by content pinned above a list.
+  static const double maxPinnedFraction = 0.65;
 }
 
 /// Motion (M3 defaults).
@@ -46,6 +53,9 @@ abstract final class AppMotion {
 
   /// Numbers count up from their previous value.
   static const Duration countUp = Duration(milliseconds: 400);
+
+  /// A light sweeping up a progress bar when its habit gets selected.
+  static const Duration shine = Duration(milliseconds: 900);
 
   /// Spinners only appear for actions taking longer than this.
   static const Duration loadingDelay = Duration(milliseconds: 300);

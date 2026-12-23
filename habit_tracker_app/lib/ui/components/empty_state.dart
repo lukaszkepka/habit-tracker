@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_tokens.dart';
 
@@ -12,7 +13,7 @@ class EmptyState extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
-  });
+  }) : _isError = false;
 
   /// Error variant: `error_outline` icon and a "Retry" button.
   const EmptyState.error({
@@ -21,8 +22,9 @@ class EmptyState extends StatelessWidget {
     this.message,
     required VoidCallback onRetry,
   }) : icon = AppIcons.error,
-       actionLabel = 'Retry',
-       onAction = onRetry;
+       actionLabel = null,
+       onAction = onRetry,
+       _isError = true;
 
   static const double _iconCircle = 88;
 
@@ -31,10 +33,12 @@ class EmptyState extends StatelessWidget {
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final bool _isError;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final actionLabel = _isError ? context.l10n.retry : this.actionLabel;
     final variant = theme.colorScheme.onSurfaceVariant;
 
     return SingleChildScrollView(
@@ -73,7 +77,7 @@ class EmptyState extends StatelessWidget {
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.xl),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+              FilledButton(onPressed: onAction, child: Text(actionLabel)),
             ],
           ],
         ),

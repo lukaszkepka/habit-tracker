@@ -17,6 +17,7 @@ class HabitIconTile extends StatelessWidget {
 
   static const double size = 40;
   static const double smallSize = 28;
+  static const double smallRadius = AppRadius.s * smallSize / size;
 
   final HabitIcon icon;
   final HabitTint tint;
@@ -30,9 +31,7 @@ class HabitIconTile extends StatelessWidget {
       height: small ? smallSize : size,
       decoration: BoxDecoration(
         color: tints.of(tint),
-        borderRadius: BorderRadius.circular(
-          small ? AppRadius.s * smallSize / size : AppRadius.s,
-        ),
+        borderRadius: BorderRadius.circular(small ? smallRadius : AppRadius.s),
       ),
       child: Icon(
         AppIcons.habit(icon),

@@ -5,7 +5,8 @@ Recording an activity is a pop up (dialog in the middle of the screen) with a fo
 # Opening the form
 
 - Tapping "Record" in the bottom menu opens the pop up over the current screen, without switching the tab.
-- Double tapping a habit on the Habits screen opens the pop up with this habit already selected. The same will be needed later for the notifications.
+- Double tapping a habit on the Habits or This week screen opens the pop up with this habit already selected.
+- Tapping a notification opens the app and the pop up with its habit already selected.
 
 # Fields
 
@@ -48,4 +49,3 @@ When the habit is selected, the form shows what is already logged in the period 
 - Editing and deleting older logs (belongs to the history)
 - Timer for Time habits
 - Decimal values
-- Opening the form from a notification

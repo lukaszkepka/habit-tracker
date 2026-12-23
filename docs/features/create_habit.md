@@ -41,6 +41,8 @@ Examples:
 
 ## Appearance
 
+The form shows only the currently selected color and icon, next to each other. Tapping one of them shows all its options below, and tapping it again hides them. Picking an option selects it and hides the options. Only one of the two can be open at a time.
+
 ### Color
 User picks one of 20 colors. Colors used by other habits can still be picked.
 
@@ -54,6 +56,14 @@ For a new habit, the icon of the selected goal type is preselected and follows t
 ## Notifications
 
 User specifies when to get notification with reminder to log the activity. In most cases user selects just an hour. If the habit is "daily", notifications are sent on the selected days. If the habit is "weekly", he can select the days where he will get the notifications (all days by default).
+
+- Each habit has its own notification: the habit name as the title and its goal as the text, e.g. "30 minutes a day".
+- Sent only between the start and end date of the habit.
+- Not sent if there is nothing left to log: the goal of the day (daily) or week (weekly) is reached, or the Yes/No habit is already answered that day.
+- Permission to send notifications is asked after saving a habit with a reminder. If it is refused, the habit is still saved and a message says that reminders are blocked.
+- Notifications can come a few minutes late, as the system groups them to save battery.
+- They are planned up to 14 days ahead (at most 60) and renewed each time the app is opened or habits or logs change. If the app is not opened that long, they stop.
+- Available on Android and iOS only.
 
 ## Other
 - Name

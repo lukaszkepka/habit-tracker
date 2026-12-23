@@ -116,7 +116,7 @@ Numbers use `FontFeature.tabularFigures()` so counters don't jitter when animati
 | `bodyMedium` | 14 / 400 | Descriptions, list subtitles (goal, e.g. "20 pages / day") |
 | `bodySmall` | 12 / 400 | Muted caption under a number ("43% this week"), `onSurfaceVariant` |
 | `labelLarge` | 14 / 600 | Buttons |
-| `labelMedium` | 12 / 500 | Weekday letters, chips, chart axis labels |
+| `labelMedium` | 12 / 500 | Short weekday names, chips, chart axis labels |
 | `labelSmall` | 11 / 600 | Fraction / percent inside rings ("3/5", "52%") |
 
 Caption pattern: a percentage or delta in `onSurface` bold followed by text in
@@ -248,7 +248,7 @@ The signature component — a dark card with a big number.
 A single day in the week view (styled like the calendar in the reference).
 
 - Size: circle, 36dp visual inside a 48dp tap target; `xs` gap.
-- Content: weekday letter (`labelMedium`, `onSurfaceVariant`) **above** the circle,
+- Content: short weekday name ("Mon"; `labelMedium`, `onSurfaceVariant`, text scale up to 1.3) **above** the circle,
   day number (`labelLarge`) inside.
 - States:
   | State | Fill | Content color | Extra |
@@ -258,7 +258,7 @@ A single day in the week view (styled like the calendar in the reference).
   | missed | `habitMissed` @ 20% | `habitMissed` | — |
   | scheduled | transparent | `onSurface` | 1.5px `onSurfaceVariant` ring |
   | inactive / future | transparent | `onSurfaceVariant` @ 50% | — |
-  | today | any of the above | — | weekday letter in `primary`, bold |
+  | today | any of the above | — | weekday name in `primary`, bold |
   | has logs | any | — | 4px `primary` dot below the circle |
 
 ### HabitTile
@@ -291,7 +291,9 @@ Progress of several habits side by side (hero card on This week).
 - One vertical bar per habit: 12×96, radius `radiusFull`, track `surfaceContainerHighest`,
   fill in the habit tint, from the bottom.
 - Small `HabitIconTile` (28×28, icon 16) centered below each bar, gap `s`.
-- Gap `s` between habits, right aligned; wraps to the next row (gap `l`) when out of space.
+- Gap `s` between habits, right aligned. Always one row: icons and gaps shrink when out of space.
+- Takes the right 2/3 of the card, the texts the left 1/3.
+- Selected habit: glow in the habit tint around the bar and the icon. On selection a light band sweeps once from the bottom to the top (900 ms), disabled with "reduce motion".
 
 ### ProgressBar
 
@@ -338,10 +340,13 @@ Progress of several habits side by side (hero card on This week).
   focused state adds 1.5px `primary` border. Label always visible.
 - Vertical gap between fields: `l`.
 - Choices with ≤ 3 options → `SegmentedButton` styled as pills (period, goal type).
-- Weekday selection → row of 7 circular `FilterChip`s (single letter labels), selected = `primary` fill.
-- Habit color → wrapping rows of `tint*` swatches (32px circles, 48dp tap target), selected has
+- Weekday selection → wrapping row of 7 pill `FilterChip`s (three letter labels: Mon, Tue, Wed), selected = `primary` fill.
+- Habit color and icon → two equal fields side by side (`surfaceContainerHigh`, radius `radiusS`):
+  current swatch / icon tile, label, name of the value and `expand_more` (rotated when open).
+  Tapping a field expands its options below both fields; only one is open at a time.
+- Habit color options → wrapping rows of `tint*` swatches (32px circles, 48dp tap target), selected has
   2px `onSurface` ring and a check in `onTint`.
-- Habit icon → wrapping rows of 40×40 tiles (radius `radiusS`, 48dp tap target) in
+- Habit icon options → wrapping rows of 40×40 tiles (radius `radiusS`, 48dp tap target) in
   `surfaceContainerHighest` with an `onSurfaceVariant` icon; selected looks like `HabitIconTile`
   with a 2px `onSurface` ring.
 - Time/date → `ListTile` with trailing icon opening the platform picker.
@@ -351,8 +356,8 @@ Progress of several habits side by side (hero card on This week).
 
 - Shell: top app bar (transparent, no elevation, title `titleLarge`) + bottom `NavigationBar`
   on `surfaceContainer`, indicator pill in `primary` @ 20% — see [ui_scaffold](../features/ui_scaffold.md).
-- This week screen leads with a hero `StatCard` ("x/y this week" + `HabitBars` on the right),
-  then the week `DayCell` row, then `HabitTile` cards.
+- This week screen leads with a hero `StatCard` ("45%" · "of your weekly goals" · "1 of 4 habits completed"
+  + `HabitBars` on the right), then the week `DayCell` row and the section header, all pinned, then scrolling `HabitTile` cards.
 - Top-level screens are tabs; detail / create / edit screens are **pushed full-screen pages**
   with a back arrow and the primary action in the app bar or bottom of the form.
 - Quick actions (log a value for a habit) open a **centered dialog** (`surfaceContainer`, `radiusL`).

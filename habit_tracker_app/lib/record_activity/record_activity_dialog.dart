@@ -6,6 +6,7 @@ import '../core/domain/habit_progress.dart';
 import '../core/domain/habits_repository.dart';
 import '../core/logger.dart';
 import '../create_habit/create_habit_flow.dart';
+import '../l10n/l10n.dart';
 import '../ui/components/empty_state.dart';
 import '../ui/theme/app_icons.dart';
 import '../ui/theme/app_tokens.dart';
@@ -20,6 +21,7 @@ Future<void> recordActivity(
   HabitsRepository repository, {
   int? initialHabitId,
 }) async {
+  final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final result = await showDialog<_RecordResult>(
     context: context,
@@ -33,21 +35,19 @@ Future<void> recordActivity(
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(
-      content: Text('“${result.habitName}” logged'),
+      content: Text(l10n.activityLogged(result.habitName)),
       duration: AppMotion.snackBar,
       // Snack bars with an action stay until dismissed by default.
       persist: false,
       action: SnackBarAction(
-        label: 'Undo',
+        label: l10n.undo,
         onPressed: () async {
           try {
             await repository.undoRecordedLog(result.recorded);
           } catch (e, stackTrace) {
             mainLogger.severe('Could not undo the log: $e', e, stackTrace);
             if (!messenger.mounted) return;
-            messenger.showSnackBar(
-              const SnackBar(content: Text('Could not undo. Try again.')),
-            );
+            messenger.showSnackBar(SnackBar(content: Text(l10n.couldNotUndo)));
           }
         },
       ),
@@ -180,14 +180,18 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
   }
 
   String _formatDate() {
-    if (_date == _today) return 'Today';
-    if (_date == addDays(_today, -1)) return 'Yesterday';
+    final l10n = context.l10n;
+    if (_date == _today) return l10n.today;
+    if (_date == addDays(_today, -1)) return l10n.yesterday;
     final formatted = MaterialLocalizations.of(context).formatMediumDate(_date);
-    return _date.year == _today.year ? formatted : '$formatted, ${_date.year}';
+    return _date.year == _today.year
+        ? formatted
+        : l10n.dateWithYear(formatted, '${_date.year}');
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // Dialog keeps itself centered in the space above the keyboard.
     return Dialog(
       insetPadding: const EdgeInsets.all(AppSpacing.l),
@@ -199,7 +203,7 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return EmptyState.error(
-                title: 'Could not load habits',
+                title: l10n.couldNotLoadHabits,
                 message: '${snapshot.error}',
                 onRetry: () =>
                     setState(() => _habits = widget.repository.watchHabits()),
@@ -215,9 +219,9 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
             if (habits.isEmpty) {
               return EmptyState(
                 icon: AppIcons.habits,
-                title: 'No habits yet',
-                message: 'Create a habit to log your first activity.',
-                actionLabel: 'Create habit',
+                title: l10n.noHabitsYet,
+                message: l10n.createHabitToLog,
+                actionLabel: l10n.createHabit,
                 onAction: () => createHabit(context, widget.repository),
               );
             }
@@ -229,6 +233,7 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
   }
 
   Widget _form(List<HabitDefinition> habits) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final active = habits.where((h) => isInHabitRange(h, _date)).toList();
     final habit = active.where((h) => h.id == _habitId).firstOrNull;
@@ -241,17 +246,17 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Record activity', style: theme.textTheme.titleLarge),
+            Text(l10n.recordActivity, style: theme.textTheme.titleLarge),
             const SizedBox(height: AppSpacing.l),
             if (active.isEmpty)
-              const _Hint('No habits are active on this date.')
+              _Hint(l10n.noActiveHabitsOnDate)
             else
               DropdownButtonFormField<int>(
                 // Rebuilt when the date changes the available habits.
                 key: ValueKey(_date),
                 initialValue: habit?.id,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Habit'),
+                decoration: InputDecoration(labelText: l10n.habit),
                 items: [
                   for (final h in active)
                     DropdownMenuItem(
@@ -259,7 +264,7 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
                       child: Text(h.name, overflow: TextOverflow.ellipsis),
                     ),
                 ],
-                validator: (id) => id == null ? 'Choose a habit' : null,
+                validator: (id) => id == null ? l10n.chooseHabit : null,
                 onChanged: (id) => setState(() {
                   _habitId = id;
                   _value = null;
@@ -268,7 +273,7 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
             const SizedBox(height: AppSpacing.s),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Date'),
+              title: Text(l10n.date),
               subtitle: Text(_formatDate()),
               trailing: const Icon(AppIcons.date),
               onTap: () => _pickDate(habits, habit),
@@ -286,8 +291,8 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
             const SizedBox(height: AppSpacing.l),
             TextFormField(
               controller: _noteController,
-              decoration: const InputDecoration(
-                labelText: 'Note (optional)',
+              decoration: InputDecoration(
+                labelText: l10n.noteOptional,
                 alignLabelWithHint: true,
               ),
               minLines: 1,
@@ -299,7 +304,7 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  'Could not save the activity. Try again.',
+                  l10n.couldNotSaveActivity,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.error,
                   ),
@@ -314,7 +319,7 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
                     onPressed: _saving
                         ? null
                         : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: Text(l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.m),
@@ -328,7 +333,7 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
                             form.save();
                             _save(habit);
                           },
-                    child: const Text('Save'),
+                    child: Text(l10n.save),
                   ),
                 ),
               ],
@@ -349,7 +354,7 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
           if (logs != null) ?_progressText(habit, logs),
           if (habit.period == HabitPeriod.daily &&
               !isScheduledDay(habit, _date))
-            'This day is not scheduled, so it will not count to the goal.',
+            context.l10n.dayNotScheduled,
         ];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -365,6 +370,7 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
   }
 
   String? _progressText(HabitDefinition habit, List<HabitLog> logs) {
+    final l10n = context.l10n;
     final week = HabitWeek(
       habit: habit,
       weekStart: weekStartOf(_date),
@@ -375,19 +381,25 @@ class _RecordActivityDialogState extends State<_RecordActivityDialog> {
 
     if (habit.goalType == GoalType.yesNo) {
       if (!day.hasLogs) return null;
-      final answer = yesNoAnswerLabel(habit, day.total >= habit.goalTarget);
-      return 'Already answered: $answer. Saving replaces this answer.';
+      final answer = yesNoAnswerLabel(
+        l10n,
+        habit,
+        day.total >= habit.goalTarget,
+      );
+      return l10n.alreadyAnswered(answer);
     }
 
     final daily = habit.period == HabitPeriod.daily;
     final logged = daily ? day.total : week.progress.done;
-    final unit = switch (habit.goalType) {
-      GoalType.time => ' minutes',
-      _ when habit.goalUnit?.isNotEmpty ?? false => ' ${habit.goalUnit}',
-      _ => '',
+    final target = switch (habit.goalType) {
+      GoalType.time => l10n.minutesAfterOf(habit.goalTarget),
+      _ when habit.goalUnit?.isNotEmpty ?? false =>
+        '${habit.goalTarget} ${habit.goalUnit}',
+      _ => '${habit.goalTarget}',
     };
-    final period = daily ? 'on this day' : 'in this week';
-    return '$logged of ${habit.goalTarget}$unit logged $period';
+    return daily
+        ? l10n.loggedOnDay(logged, target)
+        : l10n.loggedInWeek(logged, target);
   }
 }
 

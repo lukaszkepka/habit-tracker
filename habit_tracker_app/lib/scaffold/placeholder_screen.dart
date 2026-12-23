@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../ui/components/empty_state.dart';
 
 /// Body for screens that are not implemented yet.
@@ -15,6 +16,10 @@ class PlaceholderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EmptyState(icon: icon, title: 'Coming soon', message: message);
+    return EmptyState(
+      icon: icon,
+      title: context.l10n.comingSoon,
+      message: message,
+    );
   }
 }

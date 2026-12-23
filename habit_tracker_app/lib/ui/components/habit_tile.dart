@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/domain/habit_appearance.dart';
+import '../../l10n/l10n.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_tokens.dart';
 import '../theme/habit_tints.dart';
@@ -12,7 +13,7 @@ import 'habit_icon_tile.dart';
 /// optional bottom row (usually [WeekDots]).
 ///
 /// With [onToggleExpanded] set, an arrow in the bottom right corner shows and
-/// hides [actions], and [onDoubleTap] is available.
+/// hides [actions].
 class HabitTile extends StatelessWidget {
   const HabitTile({
     super.key,
@@ -49,8 +50,7 @@ class HabitTile extends StatelessWidget {
   final bool expanded;
   final VoidCallback? onToggleExpanded;
 
-  /// Double tap on the tile, outside the arrow and [actions]. Used only with
-  /// [onToggleExpanded].
+  /// Double tap on the tile, outside the arrow and [actions].
   final VoidCallback? onDoubleTap;
 
   /// Icon buttons shown at the bottom of the expanded tile.
@@ -104,7 +104,9 @@ class HabitTile extends StatelessWidget {
           right: AppSpacing.l,
           bottom: AppSpacing.l,
           child: IconButton(
-            tooltip: expanded ? 'Hide options' : 'Show options',
+            tooltip: expanded
+                ? context.l10n.hideOptions
+                : context.l10n.showOptions,
             onPressed: onToggleExpanded,
             icon: AnimatedRotation(
               turns: expanded ? 0.5 : 0,
@@ -173,6 +175,8 @@ class HabitTile extends StatelessWidget {
         glow: context.habitTints.glow(tint),
         selected: selected,
         onTap: onTap,
+        // An expandable tile detects it itself, only around its content.
+        onDoubleTap: onToggleExpanded == null ? onDoubleTap : null,
         child: onToggleExpanded == null
             ? content
             : _expandable(context, content),

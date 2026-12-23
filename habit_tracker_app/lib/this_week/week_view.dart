@@ -5,7 +5,7 @@ import '../ui/components/day_cell.dart';
 import '../ui/theme/app_tokens.dart';
 
 /// 7 day cells (Monday to Sunday), styled by the status of the selected
-/// habit. Today's letter is highlighted; days with logs are dotted.
+/// habit. Today's name is highlighted; days with logs are dotted.
 class WeekView extends StatelessWidget {
   const WeekView({
     super.key,

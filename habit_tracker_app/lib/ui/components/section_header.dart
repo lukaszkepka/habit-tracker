@@ -8,6 +8,7 @@ class SectionHeader extends StatelessWidget {
   const SectionHeader(
     this.title, {
     super.key,
+    this.maxLines,
     this.hint,
     this.action,
     this.padding = const EdgeInsets.fromLTRB(
@@ -19,6 +20,9 @@ class SectionHeader extends StatelessWidget {
   });
 
   final String title;
+
+  /// Longer titles end with an ellipsis; unlimited when null.
+  final int? maxLines;
   final String? hint;
   final Widget? action;
   final EdgeInsetsGeometry padding;
@@ -38,6 +42,8 @@ class SectionHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
+                  maxLines: maxLines,
+                  overflow: maxLines == null ? null : TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: scheme.onSurface,
                   ),

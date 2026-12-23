@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/domain/habit_appearance.dart';
 import '../core/domain/habit_definition.dart';
 import '../core/domain/habit_progress.dart';
+import '../l10n/l10n.dart';
 import '../ui/components/habit_appearance_pickers.dart';
 import '../ui/components/section_header.dart';
 import '../ui/theme/app_icons.dart';
@@ -19,24 +20,6 @@ String _formatNotificationTime(TimeOfDay t) {
   final h = t.hour.toString().padLeft(2, '0');
   final m = t.minute.toString().padLeft(2, '0');
   return '$h:$m';
-}
-
-const _weekdayNames = {
-  1: 'Monday',
-  2: 'Tuesday',
-  3: 'Wednesday',
-  4: 'Thursday',
-  5: 'Friday',
-  6: 'Saturday',
-  7: 'Sunday',
-};
-
-String? _validatePositiveInt(String? value) {
-  final n = int.tryParse(value?.trim() ?? '');
-  if (n == null || n < 1) {
-    return 'Enter a whole number ≥ 1';
-  }
-  return null;
 }
 
 /// Create-habit form aligned with [docs/features/create_habit.md]: period,
@@ -86,6 +69,14 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
 
   /// Logged values only make sense for the goal type they were logged with.
   bool get _goalTypeLocked => widget.habit?.lastRecordedAt != null;
+
+  String? _validatePositiveInt(String? value) {
+    final n = int.tryParse(value?.trim() ?? '');
+    if (n == null || n < 1) {
+      return context.l10n.enterPositiveNumber;
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -236,19 +227,18 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
+        final l10n = context.l10n;
         return AlertDialog(
-          title: const Text('Create habit'),
-          content: Text(
-            'Save “${_nameController.text.trim()}” and add it to your active habits?',
-          ),
+          title: Text(l10n.createHabit),
+          content: Text(l10n.createHabitQuestion(_nameController.text.trim())),
           actions: [
             FilledButton.tonal(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Create'),
+              child: Text(l10n.create),
             ),
           ],
         );
@@ -268,7 +258,7 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
     );
   }
 
-  /// Row of single-letter weekday chips; at least one day must stay selected.
+  /// Weekday chips (Mon, Tue, ...); at least one day must stay selected.
   Widget _daysPicker(Set<int> selected, ValueChanged<Set<int>> onChanged) {
     return Wrap(
       spacing: AppSpacing.s,
@@ -276,8 +266,8 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
       children: [
         for (final day in allWeekdays)
           FilterChip(
-            label: Text(_weekdayNames[day]![0]),
-            tooltip: _weekdayNames[day],
+            label: Text(context.l10n.weekdayAbbreviation(day)),
+            tooltip: context.l10n.weekday(day),
             selected: selected.contains(day),
             showCheckmark: false,
             onSelected: (on) {
@@ -293,12 +283,13 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
   }
 
   Widget _goalInputs() {
+    final l10n = context.l10n;
     switch (_goalType) {
       case GoalType.yesNo:
         return SegmentedButton<bool>(
-          segments: const [
-            ButtonSegment(value: true, label: Text('Yes – do it')),
-            ButtonSegment(value: false, label: Text('No – avoid it')),
+          segments: [
+            ButtonSegment(value: true, label: Text(l10n.yesDoIt)),
+            ButtonSegment(value: false, label: Text(l10n.noAvoidIt)),
           ],
           selected: {_yesNoDo},
           onSelectionChanged: (s) => setState(() => _yesNoDo = s.first),
@@ -310,7 +301,7 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
             Expanded(
               child: TextFormField(
                 controller: _targetController,
-                decoration: const InputDecoration(labelText: 'Target'),
+                decoration: InputDecoration(labelText: l10n.target),
                 keyboardType: TextInputType.number,
                 validator: _validatePositiveInt,
               ),
@@ -319,9 +310,9 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
             Expanded(
               child: TextFormField(
                 controller: _unitController,
-                decoration: const InputDecoration(
-                  labelText: 'Unit (optional)',
-                  hintText: 'e.g. pages',
+                decoration: InputDecoration(
+                  labelText: l10n.unitOptional,
+                  hintText: l10n.unitExample,
                 ),
               ),
             ),
@@ -336,10 +327,10 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
               hours < 0 ||
               minutes < 0 ||
               minutes > 59) {
-            return 'Invalid time';
+            return l10n.invalidTime;
           }
           if (hours * 60 + minutes < 1) {
-            return 'Enter at least 1 minute';
+            return l10n.enterAtLeastOneMinute;
           }
           return null;
         }
@@ -350,7 +341,7 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
             Expanded(
               child: TextFormField(
                 controller: _hoursController,
-                decoration: const InputDecoration(labelText: 'Hours'),
+                decoration: InputDecoration(labelText: l10n.hours),
                 keyboardType: TextInputType.number,
                 validator: validateTime,
               ),
@@ -359,7 +350,7 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
             Expanded(
               child: TextFormField(
                 controller: _minutesController,
-                decoration: const InputDecoration(labelText: 'Minutes'),
+                decoration: InputDecoration(labelText: l10n.minutes),
                 keyboardType: TextInputType.number,
               ),
             ),
@@ -370,11 +361,12 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isDaily = _period == HabitPeriod.daily;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.habit == null ? 'New habit' : 'Edit habit'),
+        title: Text(widget.habit == null ? l10n.newHabit : l10n.editHabit),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -398,7 +390,7 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
             constraints: const BoxConstraints(
               maxWidth: AppLayout.maxContentWidth,
             ),
-            child: FilledButton(onPressed: _submit, child: const Text('Save')),
+            child: FilledButton(onPressed: _submit, child: Text(l10n.save)),
           ),
         ),
       ),
@@ -406,6 +398,7 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
   }
 
   Widget _form(bool isDaily) {
+    final l10n = context.l10n;
     return Form(
       key: _formKey,
       child: ListView(
@@ -418,11 +411,11 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
         children: [
           TextFormField(
             controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Name'),
+            decoration: InputDecoration(labelText: l10n.name),
             textCapitalization: TextCapitalization.sentences,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'Enter a name';
+                return l10n.enterName;
               }
               return null;
             },
@@ -430,27 +423,24 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
           const SizedBox(height: AppSpacing.l),
           TextFormField(
             controller: _descriptionController,
-            decoration: const InputDecoration(
-              labelText: 'Description',
+            decoration: InputDecoration(
+              labelText: l10n.description,
               alignLabelWithHint: true,
             ),
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
           ),
 
-          _sectionTitle(
-            'Period',
-            'Logged activities are evaluated against the goal in this period.',
-          ),
+          _sectionTitle(l10n.period, l10n.periodHint),
           SegmentedButton<HabitPeriod>(
             segments: [
-              const ButtonSegment(
+              ButtonSegment(
                 value: HabitPeriod.daily,
-                label: Text('Daily'),
+                label: Text(l10n.periodDaily),
               ),
               ButtonSegment(
                 value: HabitPeriod.weekly,
-                label: const Text('Weekly'),
+                label: Text(l10n.periodWeekly),
                 // Weekly would force another goal type.
                 enabled: !(_goalTypeLocked && _goalType == GoalType.yesNo),
               ),
@@ -459,37 +449,31 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
             onSelectionChanged: (s) => _setPeriod(s.first),
           ),
           if (isDaily) ...[
-            _sectionTitle(
-              'Days',
-              'Logs on other days do not count to the goal.',
-            ),
+            _sectionTitle(l10n.days, l10n.daysHint),
             _daysPicker(_activeDays, (d) => setState(() => _activeDays = d)),
           ],
 
           _sectionTitle(
-            'Goal',
-            _goalTypeLocked
-                ? 'The goal type cannot be changed, because the habit already '
-                      'has logged activities.'
-                : null,
+            l10n.goal,
+            _goalTypeLocked ? l10n.goalTypeLocked : null,
           ),
           SegmentedButton<GoalType>(
             segments: [
               ButtonSegment(
                 value: GoalType.yesNo,
-                label: const Text('Yes/No'),
+                label: Text(l10n.goalTypeYesNo),
                 enabled: _goalTypeLocked
                     ? _goalType == GoalType.yesNo
                     : isDaily,
               ),
               ButtonSegment(
                 value: GoalType.numeric,
-                label: const Text('Numeric'),
+                label: Text(l10n.goalTypeNumeric),
                 enabled: !_goalTypeLocked || _goalType == GoalType.numeric,
               ),
               ButtonSegment(
                 value: GoalType.time,
-                label: const Text('Time'),
+                label: Text(l10n.goalTypeTime),
                 enabled: !_goalTypeLocked || _goalType == GoalType.time,
               ),
             ],
@@ -499,37 +483,32 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
           const SizedBox(height: AppSpacing.l),
           _goalInputs(),
 
-          _sectionTitle('Color'),
-          HabitTintPicker(
-            selected: _tint,
-            onSelected: (tint) => setState(() => _tint = tint),
-          ),
-
-          _sectionTitle('Icon'),
-          HabitIconPicker(
-            selected: _icon,
+          _sectionTitle(l10n.appearance),
+          HabitAppearancePicker(
             tint: _tint,
-            onSelected: (icon) => setState(() => _pickedIcon = icon),
+            icon: _icon,
+            onTintSelected: (tint) => setState(() => _tint = tint),
+            onIconSelected: (icon) => setState(() => _pickedIcon = icon),
           ),
 
-          _sectionTitle('Notifications'),
+          _sectionTitle(l10n.notifications),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Remind me to log the activity'),
+            title: Text(l10n.remindMe),
             value: _notificationsEnabled,
             onChanged: (on) => setState(() => _notificationsEnabled = on),
           ),
           if (_notificationsEnabled) ...[
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Time'),
+              title: Text(l10n.notificationTime),
               subtitle: Text(_formatNotificationTime(_notificationTime)),
               trailing: const Icon(AppIcons.time),
               onTap: _pickNotificationTime,
             ),
             if (isDaily)
               Text(
-                'Sent on the selected habit days.',
+                l10n.sentOnHabitDays,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -541,24 +520,26 @@ class _CreateHabitPageState extends State<CreateHabitPage> {
               ),
           ],
 
-          _sectionTitle('Dates'),
+          _sectionTitle(l10n.dates),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Start date'),
+            title: Text(l10n.startDate),
             subtitle: Text(_formatCalendarDate(_startDate)),
             trailing: const Icon(AppIcons.date),
             onTap: _pickStartDate,
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('End date'),
+            title: Text(l10n.endDate),
             subtitle: Text(
-              _endDate == null ? 'None' : _formatCalendarDate(_endDate!),
+              _endDate == null
+                  ? l10n.noEndDate
+                  : _formatCalendarDate(_endDate!),
             ),
             trailing: _endDate == null
                 ? const Icon(AppIcons.date)
                 : IconButton(
-                    tooltip: 'Clear end date',
+                    tooltip: l10n.clearEndDate,
                     icon: const Icon(AppIcons.clear),
                     onPressed: () => setState(() => _endDate = null),
                   ),

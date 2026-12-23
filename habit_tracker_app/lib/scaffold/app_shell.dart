@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../active_habits/active_habits.dart';
+import '../core/domain/habit_progress.dart';
 import '../core/domain/habits_repository.dart';
+import '../l10n/l10n.dart';
+import '../notifications/reminder_service.dart';
 import '../record_activity/record_activity_dialog.dart';
+import '../settings/settings_controller.dart';
+import '../settings/settings_page.dart';
 import '../this_week/this_week_page.dart';
+import '../this_week/week_range.dart';
 import '../ui/theme/app_icons.dart';
 import '../ui/theme/app_tokens.dart';
 import 'placeholder_screen.dart';
@@ -19,7 +25,7 @@ class _Destination {
   });
 
   /// Shown in the top menu while this destination is active.
-  final String title;
+  final Widget title;
 
   /// Shown under the icon in the bottom menu.
   final String label;
@@ -31,12 +37,13 @@ class _Destination {
 }
 
 /// Durable UI scaffold (see docs/features/ui_scaffold.md): a top menu with the
-/// current screen name and a settings button, and a bottom menu switching
+/// current screen name (or the selected week) and a settings button, and a bottom menu switching
 /// between the main screens.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.repository});
+  const AppShell({super.key, required this.repository, required this.settings});
 
   final HabitsRepository repository;
+  final SettingsController settings;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -45,41 +52,77 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
-  late final List<_Destination> _destinations = [
+  /// Monday of the week selected on This week.
+  final _weekStart = ValueNotifier(weekStartOf(DateTime.now()));
+
+  List<_Destination> _destinations(AppLocalizations l10n) => [
     _Destination(
-      title: 'This week',
-      label: 'This week',
+      title: ValueListenableBuilder(
+        valueListenable: _weekStart,
+        // Long ranges shrink instead of being cut on narrow screens.
+        builder: (context, weekStart, _) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(formatWeekRange(weekStart, l10n.localeName)),
+        ),
+      ),
+      label: l10n.thisWeek,
       icon: AppIcons.thisWeek,
       selectedIcon: AppIcons.thisWeekSelected,
-      builder: (context) => ThisWeekPage(repository: widget.repository),
+      builder: (context) => ThisWeekPage(
+        repository: widget.repository,
+        onWeekChanged: (weekStart) => _weekStart.value = weekStart,
+      ),
     ),
     _Destination(
-      title: 'Habits',
-      label: 'Habits',
+      title: Text(l10n.habits),
+      label: l10n.habits,
       icon: AppIcons.habits,
       selectedIcon: AppIcons.habitsSelected,
       builder: (context) => ActiveHabitsList(repository: widget.repository),
     ),
     _Destination(
-      title: 'Record',
-      label: 'Record',
+      title: Text(l10n.record),
+      label: l10n.record,
       icon: AppIcons.record,
       selectedIcon: AppIcons.recordSelected,
     ),
     _Destination(
-      title: 'History',
-      label: 'History',
+      title: Text(l10n.history),
+      label: l10n.history,
       icon: AppIcons.history,
       selectedIcon: AppIcons.historySelected,
-      builder: (context) => const PlaceholderScreen(
+      builder: (context) => PlaceholderScreen(
         icon: AppIcons.historySelected,
-        message: 'Activity history is coming soon.',
+        message: l10n.historyComingSoon,
       ),
     ),
   ];
 
-  void _onDestinationSelected(int index) {
-    if (_destinations[index].builder == null) {
+  @override
+  void initState() {
+    super.initState();
+    reminderService.tappedHabitId.addListener(_onReminderTapped);
+    // The app may have been started by tapping a notification.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onReminderTapped());
+  }
+
+  @override
+  void dispose() {
+    reminderService.tappedHabitId.removeListener(_onReminderTapped);
+    _weekStart.dispose();
+    super.dispose();
+  }
+
+  void _onReminderTapped() {
+    final habitId = reminderService.tappedHabitId.value;
+    if (habitId == null || !mounted) return;
+    reminderService.tappedHabitId.value = null;
+    recordActivity(context, widget.repository, initialHabitId: habitId);
+  }
+
+  void _onDestinationSelected(_Destination destination, int index) {
+    if (destination.builder == null) {
       recordActivity(context, widget.repository);
       return;
     }
@@ -89,28 +132,24 @@ class _AppShellState extends State<AppShell> {
   void _openSettings() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => Scaffold(
-          appBar: AppBar(title: const Text('Settings')),
-          body: const PlaceholderScreen(
-            icon: AppIcons.settings,
-            message: 'Settings are coming soon.',
-          ),
-        ),
+        builder: (context) => SettingsPage(settings: widget.settings),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final current = _destinations[_selectedIndex];
+    final l10n = context.l10n;
+    final destinations = _destinations(l10n);
+    final current = destinations[_selectedIndex];
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(current.title),
+        title: current.title,
         actions: [
           IconButton(
             icon: const Icon(AppIcons.settings),
-            tooltip: 'Settings',
+            tooltip: l10n.settings,
             onPressed: _openSettings,
           ),
         ],
@@ -125,7 +164,7 @@ class _AppShellState extends State<AppShell> {
           child: IndexedStack(
             index: _selectedIndex,
             children: [
-              for (final d in _destinations)
+              for (final d in destinations)
                 if (d.builder case final builder?)
                   Builder(builder: builder)
                 else
@@ -136,9 +175,10 @@ class _AppShellState extends State<AppShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: _onDestinationSelected,
+        onDestinationSelected: (index) =>
+            _onDestinationSelected(destinations[index], index),
         destinations: [
-          for (final d in _destinations)
+          for (final d in destinations)
             NavigationDestination(
               icon: Icon(d.icon),
               selectedIcon: Icon(d.selectedIcon),

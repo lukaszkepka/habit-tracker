@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/app_tokens.dart';
 
 /// Loading placeholder: [count] card-shaped skeletons with a gentle
@@ -42,7 +43,7 @@ class _SkeletonListState extends State<SkeletonList>
     final scheme = Theme.of(context).colorScheme;
 
     return Semantics(
-      label: 'Loading',
+      label: context.l10n.loading,
       child: ListView.separated(
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.l),

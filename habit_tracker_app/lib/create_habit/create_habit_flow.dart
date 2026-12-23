@@ -4,14 +4,31 @@ import '../core/domain/habit_appearance.dart';
 import '../core/domain/habit_definition.dart';
 import '../core/domain/habits_repository.dart';
 import '../core/logger.dart';
+import '../l10n/l10n.dart';
+import '../notifications/reminder_service.dart';
 import '../ui/theme/app_tokens.dart';
 import 'create_habit_page.dart';
+
+/// Asks for the notification permission if the saved habit has a reminder.
+/// Returns [message], extended with a hint when reminders are blocked.
+Future<String> _withRemindersHint(
+  AppLocalizations l10n,
+  String message,
+  NewHabitDefinition habit,
+) async {
+  if (habit.notificationTimeMinutes == null ||
+      await reminderService.requestPermission()) {
+    return message;
+  }
+  return '$message. ${l10n.remindersBlocked}';
+}
 
 /// Opens the create-habit form and saves the result to [repository].
 Future<void> createHabit(
   BuildContext context,
   HabitsRepository repository,
 ) async {
+  final l10n = context.l10n;
   final habits = await repository.watchHabits().first;
   if (!context.mounted) return;
   final created = await Navigator.of(context).push<NewHabitDefinition>(
@@ -25,12 +42,14 @@ Future<void> createHabit(
     return;
   }
   await repository.createHabit(created);
+  final message = await _withRemindersHint(
+    l10n,
+    l10n.habitCreated(created.name),
+    created,
+  );
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text('“${created.name}” created'),
-      duration: AppMotion.snackBar,
-    ),
+    SnackBar(content: Text(message), duration: AppMotion.snackBar),
   );
 }
 
@@ -40,6 +59,7 @@ Future<void> editHabit(
   HabitsRepository repository,
   HabitDefinition habit,
 ) async {
+  final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final edited = await Navigator.of(context).push<NewHabitDefinition>(
     MaterialPageRoute<NewHabitDefinition>(
@@ -72,10 +92,14 @@ Future<void> editHabit(
         lastRecordedAt: habit.lastRecordedAt,
       ),
     );
-    message = '“${edited.name}” saved';
+    message = await _withRemindersHint(
+      l10n,
+      l10n.habitSaved(edited.name),
+      edited,
+    );
   } catch (e, stackTrace) {
     mainLogger.severe('Could not update the habit: $e', e, stackTrace);
-    message = 'Could not save the habit. Try again.';
+    message = l10n.couldNotSaveHabit;
   }
   if (!messenger.mounted) return;
   messenger.showSnackBar(

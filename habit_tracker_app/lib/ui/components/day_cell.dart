@@ -1,23 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/domain/habit_progress.dart';
+import '../../l10n/l10n.dart';
 import '../theme/app_tokens.dart';
 import '../theme/habit_colors.dart';
 import 'progress_ring.dart';
 
-const _weekdayNames = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-
-/// A single day in the week view: weekday letter above a 36dp circle (inside
+/// A single day in the week view: short weekday name above a 36dp circle (inside
 /// a 48dp target) with the day number, styled by the selected habit's
-/// status. Today has its letter in bold `primary`; days with logs show a
+/// status. Today has its name in bold `primary`; days with logs show a
 /// small `primary` dot below the circle.
 class DayCell extends StatelessWidget {
   const DayCell({
@@ -40,16 +31,18 @@ class DayCell extends StatelessWidget {
   final double fraction;
   final bool hasLogs;
 
-  String get _statusLabel => switch (status) {
-    DayStatus.reached => 'goal reached',
-    DayStatus.partial => '${(fraction * 100).round()}% of goal',
-    DayStatus.missed => 'goal missed',
-    DayStatus.scheduled => 'scheduled',
-    DayStatus.none => 'not scheduled',
+  String _statusLabel(AppLocalizations l10n) => switch (status) {
+    DayStatus.reached => l10n.dayGoalReached,
+    DayStatus.partial => l10n.dayPartOfGoal((fraction * 100).round()),
+    DayStatus.missed => l10n.dayGoalMissed,
+    DayStatus.scheduled => l10n.dayScheduled,
+    DayStatus.none => l10n.dayNotScheduledLabel,
   };
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final weekday = l10n.weekday(date.weekday);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = context.habitColors;
@@ -69,10 +62,10 @@ class DayCell extends StatelessWidget {
     };
 
     final label = [
-      '${_weekdayNames[date.weekday - 1]} ${date.day}',
-      if (isToday) 'today',
-      _statusLabel,
-      if (hasLogs) 'has logs',
+      '$weekday ${date.day}',
+      if (isToday) l10n.dayToday,
+      _statusLabel(l10n),
+      if (hasLogs) l10n.dayHasLogs,
     ].join(', ');
 
     final number = FittedBox(
@@ -89,11 +82,18 @@ class DayCell extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            _weekdayNames[date.weekday - 1][0],
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: isToday ? scheme.primary : scheme.onSurfaceVariant,
-              fontWeight: isToday ? FontWeight.w700 : null,
+          // Seven names share the row, so they can't grow with the text size
+          // as much as other texts.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: Text(
+              l10n.weekdayAbbreviation(date.weekday),
+              maxLines: 1,
+              softWrap: false,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: isToday ? scheme.primary : scheme.onSurfaceVariant,
+                fontWeight: isToday ? FontWeight.w700 : null,
+              ),
             ),
           ),
           SizedBox(

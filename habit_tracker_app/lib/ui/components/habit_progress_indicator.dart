@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/domain/habit_progress.dart';
+import '../../l10n/l10n.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_tokens.dart';
 import '../theme/habit_colors.dart';
@@ -60,11 +61,11 @@ class _HabitProgressIndicatorState extends State<HabitProgressIndicator>
     final theme = Theme.of(context);
     final colors = context.habitColors;
     final progress = widget.progress;
-    final summary = '${progress.done} of ${progress.target}';
+    final l10n = context.l10n;
 
     if (progress.outcome == WeekOutcome.failure) {
       return Semantics(
-        label: 'Goal missed, $summary',
+        label: l10n.weekGoalMissed(progress.done, progress.target),
         child: Icon(
           AppIcons.missed,
           size: HabitProgressIndicator.size,
@@ -75,7 +76,7 @@ class _HabitProgressIndicatorState extends State<HabitProgressIndicator>
 
     if (_isReached(progress)) {
       return Semantics(
-        label: 'Goal reached, $summary',
+        label: l10n.weekGoalReached(progress.done, progress.target),
         excludeSemantics: true,
         child: ScaleTransition(
           // 1 → 1.15 → 1
@@ -105,7 +106,7 @@ class _HabitProgressIndicatorState extends State<HabitProgressIndicator>
         : '${(progress.fraction * 100).round()}%';
 
     return Semantics(
-      label: 'In progress, $summary',
+      label: l10n.weekInProgress(progress.done, progress.target),
       excludeSemantics: true,
       child: ProgressRing.single(
         value: progress.done == 0 ? 0 : progress.fraction,

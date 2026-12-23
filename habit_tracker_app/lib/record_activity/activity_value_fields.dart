@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/domain/habit_definition.dart';
+import '../l10n/l10n.dart';
 import '../ui/theme/app_tokens.dart';
 
 /// Label of a yes/no answer; [met] tells whether the goal was met.
-String yesNoAnswerLabel(HabitDefinition habit, bool met) => habit.yesNoDo
-    ? (met ? 'Done' : 'Not done')
-    : (met ? 'Avoided it' : 'Slipped');
+String yesNoAnswerLabel(
+  AppLocalizations l10n,
+  HabitDefinition habit,
+  bool met,
+) => habit.yesNoDo
+    ? (met ? l10n.answerDone : l10n.answerNotDone)
+    : (met ? l10n.answerAvoided : l10n.answerSlipped);
 
 /// Inputs for the logged value, depending on the goal type of [habit].
 /// Must be placed in a [Form]; saving the form calls [onSaved] with the
@@ -54,8 +59,9 @@ class _ActivityValueFieldsState extends State<ActivityValueFields> {
   };
 
   Widget _yesNo() {
+    final l10n = context.l10n;
     return FormField<bool>(
-      validator: (met) => met == null ? 'Choose an answer' : null,
+      validator: (met) => met == null ? l10n.chooseAnswer : null,
       onSaved: (met) => widget.onSaved(met! ? 1 : 0),
       builder: (field) {
         final theme = Theme.of(context);
@@ -68,7 +74,7 @@ class _ActivityValueFieldsState extends State<ActivityValueFields> {
                 for (final met in [true, false])
                   ButtonSegment(
                     value: met,
-                    label: Text(yesNoAnswerLabel(widget.habit, met)),
+                    label: Text(yesNoAnswerLabel(l10n, widget.habit, met)),
                   ),
               ],
               selected: {?field.value},
@@ -90,36 +96,37 @@ class _ActivityValueFieldsState extends State<ActivityValueFields> {
   }
 
   Widget _numeric() {
+    final l10n = context.l10n;
     final unit = widget.habit.goalUnit;
     return TextFormField(
       controller: _countController,
-      decoration: InputDecoration(labelText: 'Value', suffixText: unit),
+      decoration: InputDecoration(labelText: l10n.value, suffixText: unit),
       keyboardType: TextInputType.number,
       inputFormatters: _digits(6),
-      validator: (text) => (int.tryParse(text ?? '') ?? 0) < 1
-          ? 'Enter a whole number ≥ 1'
-          : null,
+      validator: (text) =>
+          (int.tryParse(text ?? '') ?? 0) < 1 ? l10n.enterPositiveNumber : null,
       onSaved: (text) => widget.onSaved(int.parse(text!)),
     );
   }
 
   Widget _time() {
+    final l10n = context.l10n;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: TextFormField(
             controller: _hoursController,
-            decoration: const InputDecoration(
-              labelText: 'Hours',
+            decoration: InputDecoration(
+              labelText: l10n.hours,
               errorMaxLines: 2,
             ),
             keyboardType: TextInputType.number,
             inputFormatters: _digits(2),
             validator: (_) => _totalMinutes < 1
-                ? 'Enter at least 1 minute'
+                ? l10n.enterAtLeastOneMinute
                 : _totalMinutes > _maxMinutes
-                ? 'Enter at most 24 hours'
+                ? l10n.enterAtMostOneDay
                 : null,
             onSaved: (_) => widget.onSaved(_totalMinutes),
           ),
@@ -128,7 +135,7 @@ class _ActivityValueFieldsState extends State<ActivityValueFields> {
         Expanded(
           child: TextFormField(
             controller: _minutesController,
-            decoration: const InputDecoration(labelText: 'Minutes'),
+            decoration: InputDecoration(labelText: l10n.minutes),
             keyboardType: TextInputType.number,
             inputFormatters: _digits(4),
           ),
